@@ -213,3 +213,63 @@
 @media (max-width: 700px) {
   .couple-role-page .couple-panel-content .role-card strong:not(.public-wedding-page *, .expense-summary-grid *) { font-size: max(15px, 1em); }
 }
+
+@media (max-width: 700px) {
+  .couple-role-page.couple-role-page { background: #f5f3ed; }
+  .couple-role-page .role-main > .role-intro { margin-bottom: 8px !important; }
+  .couple-role-page .role-main > .role-intro h1 { font-size: 22px; }
+  .couple-role-page .role-stat-grid.couple-dashboard-shortcuts { display: none !important; }
+
+  .couple-role-page .panel-hero { min-height: 108px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; border-radius: 16px; background-position: center; background-size: cover; color: #fff; }
+  .couple-role-page.couple-role-page .panel-hero h2 { margin: 0; font-family: 'DM Sans', system-ui, sans-serif; font-size: 20px; font-weight: 700; line-height: 1.2; color: #fff; }
+  .couple-role-page .panel-hero p { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.4; color: #fff; }
+
+  .couple-role-page.couple-role-page .couple-panel-content :is(.role-card, .dash-card, .gift-summary, .editor-group, .customizer-wedding-data, .gift-advanced, .guest-wall-review):not(.public-wedding-page *, .guest-invitation-cover *) { border: 0; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(38, 59, 49, .08); }
+  .couple-role-page.couple-role-page .couple-panel-content .customize-card.customizer-step-card { background: transparent; box-shadow: none; }
+  .couple-role-page.couple-role-page .couple-panel-content .editor-group-body > .role-card { box-shadow: none; }
+  .couple-role-page.couple-role-page .couple-panel-content > .guest-wall-review { padding: 0 14px; }
+  .couple-role-page.couple-role-page .couple-panel-content :is(.role-card, .dash-card, .customize-card, .gift-summary) :is(h2, h3):not(.public-wedding-page *, .guest-invitation-cover *) { margin: 0 0 6px; font-family: 'DM Sans', system-ui, sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 0; line-height: 1.25; color: #263b31; text-align: left; }
+  .couple-role-page.couple-role-page .couple-panel-content :is(.role-card, .dash-card, .customize-card) h4:not(.public-wedding-page *, .guest-invitation-cover *) { margin: 0; font-family: 'DM Sans', system-ui, sans-serif; font-size: 15px; font-weight: 700; color: #263b31; }
+  .couple-role-page.couple-role-page .couple-panel-content :is(p, label, li):not(.public-wedding-page *, .guest-invitation-cover *) { font-size: 13.5px; line-height: 1.45; }
+  .couple-role-page.couple-role-page .couple-panel-content small:not(.public-wedding-page *, .guest-invitation-cover *) { font-size: 12px; line-height: 1.4; }
+  .couple-role-page.couple-role-page .couple-panel-content .editor-group > summary { font-size: 14.5px; color: #263b31; }
+  .couple-role-page.couple-role-page .couple-panel-content .button-primary:not(.public-wedding-page *, .guest-invitation-cover *) { border-color: #3f6455; background: #3f6455; color: #fff; font-weight: 700; }
+  .couple-role-page.couple-role-page .couple-panel-content .button-outline:not(.public-wedding-page *, .guest-invitation-cover *) { border: 1px solid #c9d1c6; background: #fff; color: #263b31; font-weight: 600; }
+  .couple-role-page .customizer-wizard-nav button { min-height: 44px; padding: 4px 8px; font-size: 14px; }
+
+  .couple-role-page.couple-role-page .couple-panel-content .event-management-card > .role-card-heading h2,
+  .couple-role-page.couple-role-page .couple-panel-content .couple-guest-list-card > .role-card-heading h2,
+  .couple-role-page.couple-role-page .couple-panel-content .wedding-expense-heading h2 { display: none; }
+  .couple-role-page.couple-role-page .couple-panel-content .event-management-actions { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .couple-role-page.couple-role-page .couple-panel-content .event-management-actions .button-primary { order: -1; width: 100%; justify-content: center; }
+  .couple-role-page.couple-role-page .couple-panel-content .panel-list-filter { width: 100%; margin: 0 0 8px; }
+
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-library-heading p,
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-library > small,
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-library-heading h4 { display: none; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-library { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-carousel-toggle { min-height: 48px; margin: 0; padding: 8px 10px; border-radius: 12px; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-carousel-toggle small { display: none; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-carousel-order { display: flex; gap: 8px; margin: 0; padding: 0 0 6px; overflow-x: auto; scroll-snap-type: x proximity; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-carousel-order li { flex: 0 0 auto; width: 104px; margin: 0; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 12px; scroll-snap-align: start; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-carousel-order li > span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-carousel-order li img { width: 88px; height: 66px; border-radius: 8px; object-fit: cover; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-carousel-order li strong { font-size: 12px; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-carousel-order li > div { display: flex; gap: 4px; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-carousel-order .button-outline { width: 44px; min-width: 44px; min-height: 40px; padding: 0; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-library-grid { display: flex; grid-template-columns: none; gap: 10px; padding: 0 0 8px; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-library-grid > .customizer-photo-library-item { flex: 0 0 58%; min-width: 0; margin: 0; padding: 8px; display: flex; flex-direction: column; align-items: stretch; gap: 4px; border-radius: 14px; scroll-snap-align: start; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-library-item > :is(img, .customizer-photo-loading) { width: 100%; height: 130px; min-height: 0; border-radius: 10px; object-fit: cover; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-library-item .customizer-photo-roles { display: grid; gap: 0; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-library-item .customizer-photo-roles label { min-height: 36px; margin: 0; display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.2; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-photo-library-item .customizer-photo-roles input { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-delete-photo-button { min-height: 40px; margin-top: auto; justify-content: center; }
+}
+
+@media (max-width: 700px) {
+  .couple-role-page.couple-role-page .couple-panel-content .event-management-actions .task-count,
+  .couple-role-page.couple-role-page .couple-panel-content .couple-guest-list-card > .role-card-heading,
+  .couple-role-page.couple-role-page .couple-panel-content .wedding-expense-manager > .role-card:first-child h2 { display: none; }
+  .couple-role-page.couple-role-page .couple-panel-content .wedding-expense-manager > .role-card:first-child > .role-card-heading { margin: 0 0 8px; }
+  .couple-role-page.couple-role-page .couple-panel-content .wedding-expense-manager > .role-card:first-child .role-card-heading .button-primary { width: 100%; justify-content: center; }
+}

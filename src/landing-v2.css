@@ -188,3 +188,7 @@
   .lp .lp-panel-grid li,.lp .lp-album-grid img{border-radius:14px}
   .lp .lp-hero-photo,.lp .lp-hero-art .lp-hero-photo{border-radius:18px}
 }
+@media (max-width:700px){
+  .lp .lp-header nav .lp-btn,.lp .lp-header nav .lp-link[href="#como-funciona"],.lp .lp-footer nav a[href="/cadastro"]{display:none}
+  .lp .lp-header nav .lp-link[href="/painel"]{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:1px solid var(--ink);border-radius:999px;font-size:14px;font-weight:600;text-decoration:none}
+}
