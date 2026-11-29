@@ -7,8 +7,8 @@ function remainingTime(date, time, now) {
   if (!date) return null
   const target = new Date(`${date}T${time || '00:00'}:00`).getTime()
   if (!Number.isFinite(target) || target <= now) return null
-  const minutes = Math.floor((target - now) / 60000)
-  return [[Math.floor(minutes / 1440), 'dias'], [Math.floor((minutes % 1440) / 60), 'horas'], [minutes % 60, 'min']]
+  const seconds = Math.floor((target - now) / 1000)
+  return [[Math.floor(seconds / 86400), 'dias'], [Math.floor((seconds % 86400) / 3600), 'horas'], [Math.floor((seconds % 3600) / 60), 'min'], [seconds % 60, 'seg']]
 }
 
 export default function HomeDashboard({ wedding, publishedAt, coverPhotoId, cover: look, cards, onOpen, onEditSite, notify }) {
@@ -20,7 +20,7 @@ export default function HomeDashboard({ wedding, publishedAt, coverPhotoId, cove
   const countdown = remainingTime(wedding?.event_date, wedding?.event_time, now)
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 60000)
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(timer)
   }, [])
 

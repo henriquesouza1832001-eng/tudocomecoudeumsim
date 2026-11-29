@@ -127,3 +127,4 @@
 
 .couple-role-page.couple-role-page .home-cover-names h2 :is(span, i) { font-family: inherit; color: #fff; }
 .couple-role-page.couple-role-page .home-cover-names p { font-family: var(--home-body, 'DM Sans', sans-serif); color: #fff; }
+.couple-role-page .home-countdown > div:not(:first-child) { min-width: 34px; }
