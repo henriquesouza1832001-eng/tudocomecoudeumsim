@@ -29,6 +29,26 @@
   .couple-role-page.couple-role-page .panel-menu-toggle { background: #fff; }
 }
 
+@media (min-width: 701px) {
+  .couple-role-page.couple-role-page.couple-role-page.couple-role-page .role-main { padding-top: 98px; }
+  .couple-role-page.couple-role-page.couple-role-page.couple-role-page .role-main > .couple-panel-tabs { position: fixed; z-index: 45; top: 10px; right: 0; left: 0; width: min(1280px, calc(100% - 64px)); margin: 0 auto; box-shadow: 0 8px 24px rgba(20, 30, 24, .18); }
+  .couple-role-page.couple-role-page .customize-preview { top: 92px; }
+  html:has(.couple-role-page) { scroll-padding-top: 92px; }
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+  .couple-role-page.couple-role-page.couple-role-page.couple-role-page .role-main > .couple-panel-tabs { width: calc(100% - 48px); }
+}
+
+@media (max-width: 700px) and (min-height: 500px) {
+  .couple-role-page.couple-role-page.couple-role-page.couple-role-page .role-main { padding-top: 0; }
+  .couple-role-page.couple-role-page.couple-role-page.couple-role-page .role-main > .couple-panel-tabs { position: sticky; z-index: 45; top: 0; width: calc(100% + 20px); margin: 0 -10px; padding: 54px 10px 8px; row-gap: 5px; border-radius: 0 0 16px 16px; background: #f6f3ec; box-shadow: 0 8px 20px rgba(20, 30, 24, .18); }
+  .couple-role-page.couple-role-page.couple-role-page.couple-role-page .role-main > .couple-panel-tabs > button { min-height: 46px; }
+  .couple-role-page.couple-role-page .role-main > .couple-panel-tabs > .panel-logo { left: 10px; top: 5px; }
+  .couple-role-page.couple-role-page .role-main > .couple-panel-tabs > .panel-menu { right: 10px; top: 5px; }
+  html:has(.couple-role-page) { scroll-padding-top: 170px; }
+}
+
 @media print {
   .panel-logo, .panel-menu { display: none; }
 }

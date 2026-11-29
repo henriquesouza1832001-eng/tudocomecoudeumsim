@@ -2726,6 +2726,7 @@ function CouplePanel({ notify, confirmAction }) {
   }
 
   function selectPanelTab(nextTab) {
+    if (nextTab !== tab) window.scrollTo({ top: 0, behavior: 'instant' })
     setTab(nextTab)
     closeMobileNav()
   }

@@ -777,3 +777,7 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 ## 46. Telas em telefone, tablet e computador, 29/11/2026
 
 - Pedido do dono: o site se ajusta a Android, iPhone, tablet e computador. Regras em `src/responsive.css`: campos com 16 px em telas de toque para o iPhone não ampliar a página, textos pequenos legíveis, botões com altura de toque, barra do painel antes do nome do casal e resumo de convidados em duas colunas em telas muito estreitas.
+
+## 47. Barra fixa no painel, 29/11/2026
+
+- Pedido do dono: a barra do painel fica parada no alto, no mesmo lugar em todas as áreas, e cada área abre do topo. Em telas de até 700 px de largura e menos de 500 px de altura, a barra rola com a página para não cobrir o conteúdo. Entre os nomes do casal e a data, no Início, há um espaço maior.
