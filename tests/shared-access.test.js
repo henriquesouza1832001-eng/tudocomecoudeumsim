@@ -108,3 +108,39 @@ test('team link stays usable by several people until the couple turns it off, an
   assert.equal((await call('/api/auth/team-invitation-preview', { method: 'POST', body: { token } })).status, 404)
   for (const cookie of [firstCookie, secondCookie]) assert.notEqual((await call(`/api/staff/events/${eventId}/guests`, { cookie })).status, 200)
 })
+
+test('ceremonialist access shows the attendance summary and cannot register entries', async (context) => {
+  const { DB, sqlite } = database()
+  context.after(() => sqlite.close())
+  const env = { DB, GUEST_CREDENTIALS_ENCRYPTION_KEY: 'local-test-only-credential-encryption-key' }
+  sqlite.prepare("UPDATE weddings SET event_date = '2027-10-16' WHERE id = 'wedding-1'").run()
+
+  async function call(path, { method = 'GET', body, cookie } = {}) {
+    const response = await onRequest({ request: new Request(`${origin}${path}`, { method, headers: { Origin: origin, ...(cookie ? { Cookie: cookie } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined }), env })
+    return { status: response.status, result: await response.json(), cookie: (response.headers.get('Set-Cookie') || '').split(';')[0] }
+  }
+  const couple = '__Host-wedding-session=couple-session'
+  const base = '/api/couple/weddings/wedding-1'
+  const created = await call(`${base}/members/team-invitations`, { method: 'POST', cookie: couple, body: { name: 'Cerimonial', email: 'cerimonial@example.test', profession: 'cerimonialista', eventIds: [eventId] } })
+  const accepted = await call('/api/auth/accept-team-invitation', { method: 'POST', body: { token: created.result.invitationUrl.split('#aceitar-equipe/')[1], password: 'senha-do-cerimonial-2027' } })
+  assert.equal(accepted.status, 200)
+  const cookie = accepted.cookie
+
+  const guest = await call(`${base}/guests`, { method: 'POST', cookie: couple, body: { name: 'Marina', email: 'marina@example.test', partySize: 1, guestType: 'guest', groupId: null } })
+  await call(`${base}/rsvps`, { method: 'POST', cookie: couple, body: { guestId: guest.result.guest.id, eventId, status: 'confirmed', partySize: 1 } })
+
+  const events = await call('/api/staff/events', { cookie })
+  assert.equal(events.result.events[0].profession, 'cerimonialista')
+  assert.equal(events.result.events[0].wedding_date, '2027-10-16')
+  const roster = await call(`/api/staff/events/${eventId}/guests`, { cookie })
+  assert.deepEqual(roster.result.guests, [{ id: guest.result.guest.id, name: 'Marina', checked_in_at: null, party_size: 1 }])
+
+  const blocked = [
+    ['scan', 'POST', { token: 'a'.repeat(43) }],
+    ['checkins', 'POST', { guestId: guest.result.guest.id }],
+    ['offline-roster', 'GET'],
+    ['checkins/sync', 'POST', { entries: [] }],
+  ]
+  for (const [path, method, body] of blocked) assert.equal((await call(`/api/staff/events/${eventId}/${path}`, { method, body, cookie })).status, 404, path)
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS total FROM check_ins').get().total, 0)
+})

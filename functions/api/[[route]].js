@@ -926,13 +926,22 @@ function publicWeddingEvents(wedding) {
 async function assignedStaff(context, eventId, roles) {
   const placeholders = roles.map(() => '?').join(', ')
   return context.env.DB.prepare(`
-    SELECT e.id AS event_id, e.wedding_id, m.id AS membership_id, m.role
+    SELECT e.id AS event_id, e.wedding_id, m.id AS membership_id, m.role, m.profession
     FROM events e JOIN wedding_memberships m ON m.wedding_id = e.wedding_id
     JOIN weddings w ON w.id = e.wedding_id
     JOIN membership_event_access a ON a.event_id = e.id AND a.membership_id = m.id
     WHERE e.id = ? AND m.account_id = ? AND m.status = 'active' AND e.status = 'active'
       AND w.status = 'active' AND m.role IN (${placeholders})
   `).bind(eventId, context.get('session').account_id, ...roles).first()
+}
+
+function seesSummaryOnly(assignment) {
+  return assignment.role === 'event_staff' || assignment.profession === 'cerimonialista'
+}
+
+async function entryStaff(context, eventId) {
+  const assignment = await assignedStaff(context, eventId, ['checkin_staff'])
+  return assignment && !seesSummaryOnly(assignment) ? assignment : null
 }
 
 async function staffCanSeeGuest(context, eventId, weddingId, guestId) {
@@ -1956,8 +1965,8 @@ app.post('/api/couple/weddings/:weddingId/members/invitations', requireSession, 
   await context.env.DB.batch([
     ...(!existingAccount ? [context.env.DB.prepare(`INSERT INTO accounts (id, email, password_hash, status)
       VALUES (?, ?, ?, 'pending')`).bind(accountId, email, temporaryPasswordHash)] : []),
-    context.env.DB.prepare(`INSERT INTO wedding_memberships (id, wedding_id, account_id, role, status, invited_by)
-      VALUES (?, ?, ?, ?, 'pending', ?)`).bind(memberId, weddingId, accountId, role, context.get('session').account_id),
+    context.env.DB.prepare(`INSERT INTO wedding_memberships (id, wedding_id, account_id, role, status, invited_by, profession)
+      VALUES (?, ?, ?, ?, 'pending', ?, ?)`).bind(memberId, weddingId, accountId, role, context.get('session').account_id, role === 'checkin_staff' ? 'seguranca' : 'cerimonialista'),
     context.env.DB.prepare(`INSERT INTO auth_challenges (id, account_id, purpose, token_hash, expires_at, membership_id)
       VALUES (?, ?, 'email_verification', ?, ?, ?)`).bind(challengeId, accountId, challengeHash, expiresAt, memberId),
     context.env.DB.prepare(`INSERT INTO audit_logs (id, actor_account_id, wedding_id, action, target_type, target_id, details_json)
@@ -1998,7 +2007,7 @@ app.patch('/api/couple/weddings/:weddingId/members/:membershipId', requireSessio
     if (admins.total <= 1) return jsonError(context, 409, 'cannot_remove_last_couple_admin')
   }
   await context.env.DB.batch([
-    context.env.DB.prepare('UPDATE wedding_memberships SET role = ?, status = ? WHERE id = ? AND wedding_id = ?').bind(nextRole, nextStatus, membershipId, weddingId),
+    context.env.DB.prepare("UPDATE wedding_memberships SET profession = CASE WHEN ? = 'checkin_staff' AND role != 'checkin_staff' THEN 'seguranca' ELSE profession END, role = ?, status = ? WHERE id = ? AND wedding_id = ?").bind(nextRole, nextRole, nextStatus, membershipId, weddingId),
     ...(nextStatus !== 'active' || !['event_staff', 'checkin_staff'].includes(nextRole)
       ? [context.env.DB.prepare('DELETE FROM membership_event_access WHERE membership_id = ?').bind(membershipId)]
       : []),
@@ -3543,7 +3552,7 @@ app.get('/api/couple/weddings/:weddingId/attendance-summary', requireSession, as
 
 app.get('/api/staff/events', requireSession, async (context) => {
   const result = await context.env.DB.prepare(`
-    SELECT DISTINCT e.id, e.wedding_id, e.name, e.event_type, e.starts_at, e.venue_name, m.role
+    SELECT DISTINCT e.id, e.wedding_id, e.name, e.event_type, e.starts_at, e.venue_name, m.role, m.profession, w.event_date AS wedding_date
     FROM membership_event_access a JOIN events e ON e.id = a.event_id
     JOIN wedding_memberships m ON m.id = a.membership_id AND m.wedding_id = e.wedding_id
     JOIN weddings w ON w.id = e.wedding_id
@@ -3587,12 +3596,13 @@ app.get('/api/staff/events/:eventId/guests', requireSession, async (context) => 
     SELECT id, manual_name AS name, party_size, checked_in_at
     FROM check_ins WHERE event_id = ? AND wedding_id = ? AND guest_id IS NULL ORDER BY checked_in_at
   `).bind(eventId, assignment.wedding_id).all()
-  return context.json({ guests: result.results, walkIns: walkIns.results }, 200, { 'Cache-Control': 'no-store' })
+  const guests = seesSummaryOnly(assignment) ? result.results.map(({ id, name, checked_in_at }) => ({ id, name, checked_in_at, party_size: 1 })) : result.results
+  return context.json({ guests, walkIns: walkIns.results }, 200, { 'Cache-Control': 'no-store' })
 })
 
 app.post('/api/staff/events/:eventId/scan', requireSession, async (context) => {
   const eventId = context.req.param('eventId')
-  const assignment = await assignedStaff(context, eventId, ['checkin_staff'])
+  const assignment = await entryStaff(context, eventId)
   if (!assignment) return jsonError(context, 404, 'event_not_found')
   const body = await context.req.json().catch(() => null)
   const token = typeof body?.token === 'string' ? body.token : ''
@@ -3627,7 +3637,7 @@ app.post('/api/staff/events/:eventId/scan', requireSession, async (context) => {
 
 app.post('/api/staff/events/:eventId/checkins', requireSession, async (context) => {
   const eventId = context.req.param('eventId')
-  const assignment = await assignedStaff(context, eventId, ['checkin_staff'])
+  const assignment = await entryStaff(context, eventId)
   if (!assignment) return jsonError(context, 404, 'event_not_found')
   const body = await context.req.json().catch(() => null)
   if (!body) return jsonError(context, 400, 'invalid_checkin')
@@ -3658,7 +3668,7 @@ app.post('/api/staff/events/:eventId/checkins', requireSession, async (context) 
 
 app.get('/api/staff/events/:eventId/offline-roster', requireSession, async (context) => {
   const eventId = context.req.param('eventId')
-  const assignment = await assignedStaff(context, eventId, ['checkin_staff'])
+  const assignment = await entryStaff(context, eventId)
   if (!assignment) return jsonError(context, 404, 'event_not_found')
   const [result, walkIns] = await Promise.all([context.env.DB.prepare(`
     SELECT g.id, g.name, g.access_token_hash, 1 AS party_size,
@@ -3690,7 +3700,7 @@ app.get('/api/staff/events/:eventId/offline-roster', requireSession, async (cont
 
 app.post('/api/staff/events/:eventId/checkins/sync', requireSession, async (context) => {
   const eventId = context.req.param('eventId')
-  const assignment = await assignedStaff(context, eventId, ['checkin_staff'])
+  const assignment = await entryStaff(context, eventId)
   if (!assignment) return jsonError(context, 404, 'event_not_found')
   const body = await context.req.json().catch(() => null)
   if (!Array.isArray(body?.entries) || body.entries.length > 100) return jsonError(context, 400, 'invalid_sync_batch')

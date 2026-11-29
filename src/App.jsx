@@ -16,6 +16,8 @@ import PanelBackdrop, { useCoverPhoto } from './PanelBackdrop.jsx'
 import OpenCamera from './OpenCamera.jsx'
 import GuestSections from './GuestSections.jsx'
 import AttendanceCounts, { AttendanceTiles } from './AttendanceCounts.jsx'
+import CeremonySummary from './CeremonySummary.jsx'
+import { csvCell } from './final-attendance-sheet.js'
 import ScanResult, { scanApproved, scanOutcome } from './ScanResult.jsx'
 import { checkinMoment } from './checkin-time.js'
 import GuestPass, { GuestEntryCard, usePassQr } from './GuestPass.jsx'
@@ -764,12 +766,6 @@ function parseGuestCsv(source) {
       dietaryNotes: read('dietaryNotes'),
     }
   })
-}
-
-function csvCell(value) {
-  const source = String(value ?? '')
-  const text = /^(?:\s|\uFEFF)*[=+\-@]/.test(source) || /^[\t\r\n]/.test(source) ? `'${source}` : source
-  return `"${text.replace(/"/g, '""')}"`
 }
 
 function createOpaqueToken() {
@@ -1749,7 +1745,7 @@ function CouplePanel({ notify, confirmAction }) {
   const [assignments, setAssignments] = useState([])
   const [teamName, setTeamName] = useState('')
   const [teamEmail, setTeamEmail] = useState('')
-  const [teamProfession, setTeamProfession] = useState('cerimonialista')
+  const [teamProfession, setTeamProfession] = useState('seguranca')
   const [teamEventIds, setTeamEventIds] = useState([])
   const [teamInvitation, setTeamInvitation] = useState(null)
   const [godparentTasks, setGodparentTasks] = useState([])
@@ -2889,7 +2885,7 @@ function CouplePanel({ notify, confirmAction }) {
       </section>
     </div>}
     {tab === 'team' && <>
-      <EditorGroup title="Adicionar à equipe"><section className="role-card"><div className="role-card-heading"><div><span className="eyebrow">ACESSO PROFISSIONAL</span><h2>Adicionar à equipe</h2></div><Shield size={18} /></div><p className="team-access-note">O acesso vale somente para os eventos selecionados e para o controle de entrada, sem o painel do casal. Várias pessoas da portaria podem usar o mesmo link e a mesma senha, em celulares diferentes, e ele vale até vocês desativarem.</p><form className="team-invitation-form" onSubmit={createTeamInvitation}><label>Nome<input value={teamName} onChange={(event) => setTeamName(event.target.value)} maxLength="160" required /></label><label>E-mail<input type="email" value={teamEmail} onChange={(event) => setTeamEmail(event.target.value)} maxLength="254" required /></label><label>Função<select value={teamProfession} onChange={(event) => setTeamProfession(event.target.value)}><option value="cerimonialista">Cerimonialista</option><option value="seguranca">Segurança</option></select></label><fieldset><legend>Eventos autorizados</legend>{activeEvents.map((event) => <label key={event.id}><input type="checkbox" checked={teamEventIds.includes(event.id)} disabled={busy} onChange={(input) => setTeamEventIds((current) => input.target.checked ? [...current, event.id] : current.filter((id) => id !== event.id))} />{event.name}</label>)}{!activeEvents.length && <span>Cadastre um evento ativo antes de convidar a equipe.</span>}</fieldset><button type="submit" className="button-primary" disabled={busy || !activeEvents.length || !teamEventIds.some((id) => activeEvents.some((item) => item.id === id))}>{busy ? 'Criando acesso…' : 'Gerar link da equipe'} <ArrowRight size={15} /></button></form>{teamInvitation && <div className="team-invitation-result"><strong>Convite de {teamInvitation.name}</strong><span>{teamInvitation.email} · {teamInvitation.profession === 'seguranca' ? 'Segurança' : 'Cerimonialista'} · não precisa renovar</span><div><input readOnly value={teamInvitation.invitationUrl} aria-label="Link individual para acesso da equipe" onFocus={(event) => event.target.select()} /><button type="button" className="button-outline" onClick={copyTeamInvitation}><Copy size={14} /> Copiar link</button><a className="button-outline" href={`https://wa.me/?text=${encodeURIComponent(`Acesse a área segura da equipe do casamento: ${teamInvitation.invitationUrl}`)}`} target="_blank" rel="noreferrer"><MessageCircle size={14} /> Enviar pelo WhatsApp</a></div></div>}</section></EditorGroup>
+      <EditorGroup title="Adicionar à equipe"><section className="role-card"><div className="role-card-heading"><div><span className="eyebrow">ACESSO PROFISSIONAL</span><h2>Adicionar à equipe</h2></div><Shield size={18} /></div><p className="team-access-note">Segurança lê os QR codes e registra as entradas. Cerimonialista vê somente os dias que faltam, quantos confirmaram, quantos chegaram e baixa a planilha final. Nenhum dos dois acessa o painel do casal. Várias pessoas podem usar o mesmo link e a mesma senha, e ele vale até vocês desativarem.</p><form className="team-invitation-form" onSubmit={createTeamInvitation}><label>Nome<input value={teamName} onChange={(event) => setTeamName(event.target.value)} maxLength="160" required /></label><label>E-mail<input type="email" value={teamEmail} onChange={(event) => setTeamEmail(event.target.value)} maxLength="254" required /></label><label>Função<select value={teamProfession} onChange={(event) => setTeamProfession(event.target.value)}><option value="cerimonialista">Cerimonialista</option><option value="seguranca">Segurança</option></select></label><fieldset><legend>Eventos autorizados</legend>{activeEvents.map((event) => <label key={event.id}><input type="checkbox" checked={teamEventIds.includes(event.id)} disabled={busy} onChange={(input) => setTeamEventIds((current) => input.target.checked ? [...current, event.id] : current.filter((id) => id !== event.id))} />{event.name}</label>)}{!activeEvents.length && <span>Cadastre um evento ativo antes de convidar a equipe.</span>}</fieldset><button type="submit" className="button-primary" disabled={busy || !activeEvents.length || !teamEventIds.some((id) => activeEvents.some((item) => item.id === id))}>{busy ? 'Criando acesso…' : 'Gerar link da equipe'} <ArrowRight size={15} /></button></form>{teamInvitation && <div className="team-invitation-result"><strong>Convite de {teamInvitation.name}</strong><span>{teamInvitation.email} · {teamInvitation.profession === 'seguranca' ? 'Segurança' : 'Cerimonialista'} · não precisa renovar</span><div><input readOnly value={teamInvitation.invitationUrl} aria-label="Link individual para acesso da equipe" onFocus={(event) => event.target.select()} /><button type="button" className="button-outline" onClick={copyTeamInvitation}><Copy size={14} /> Copiar link</button><a className="button-outline" href={`https://wa.me/?text=${encodeURIComponent(`Acesse a área segura da equipe do casamento: ${teamInvitation.invitationUrl}`)}`} target="_blank" rel="noreferrer"><MessageCircle size={14} /> Enviar pelo WhatsApp</a></div></div>}</section></EditorGroup>
       <section className="role-card"><div className="role-card-heading"><div><span className="eyebrow">MEMBROS DO CASAMENTO</span><h2>Equipe cadastrada</h2></div><span className="task-count">{members.filter((member) => ['event_staff', 'checkin_staff'].includes(member.role)).length} profissionais</span></div><p className="team-access-note">Os acessos não vencem e podem ser desativados ou excluídos a qualquer momento.</p><p className="team-entry-address">Depois do primeiro acesso, a equipe entra em <strong>{`${window.location.origin}/equipe`}</strong> com o e-mail e a senha cadastrados.<button type="button" className="button-outline" onClick={() => navigator.clipboard.writeText(`${window.location.origin}/equipe`).then(() => notify('Endereço da equipe copiado.')).catch(() => notify('Não foi possível copiar o endereço.'))}><Copy size={14} /> Copiar endereço</button></p><div className="team-member-list">{members.filter((member) => ['event_staff', 'checkin_staff'].includes(member.role)).map((member) => <article className="team-member-row" key={member.id}><div><strong>{member.display_name || member.email}</strong><small>{member.email} · {member.profession === 'seguranca' ? 'Segurança' : member.profession === 'cerimonialista' ? 'Cerimonialista' : 'Equipe de entrada'}</small></div><label>Status<select value={member.status} disabled={busy || member.status === 'pending'} onChange={(event) => updateMember(member, { status: event.target.value })}><option value="active">Ativo</option><option value="revoked">Desativado</option><option value="pending" disabled>Pendente</option></select></label><button type="button" className="button-outline guest-remove-button" disabled={busy} onClick={() => deleteTeamMember(member)}><Trash2 size={14} /> Excluir</button></article>)}{!members.some((member) => ['event_staff', 'checkin_staff'].includes(member.role)) && <p className="buffet-empty">Nenhum profissional foi adicionado à equipe.</p>}</div></section>
       {activeEvents.length > 0 && members.some((member) => ['event_staff', 'checkin_staff'].includes(member.role)) && <section className="role-card"><details className="team-event-permissions"><summary>Gerenciar eventos autorizados</summary><div className="team-assignment-list">{members.filter((member) => ['event_staff', 'checkin_staff'].includes(member.role)).map((member) => <article key={member.id}><strong>{member.display_name || member.email}<small>{member.email}</small></strong><div>{activeEvents.map((event) => { const assigned = assignments.some((item) => item.membership_id === member.id && item.event_id === event.id); return <label key={event.id}><input type="checkbox" checked={assigned} disabled={busy || member.status !== 'active'} onChange={(input) => assignMember(event.id, member, input.target.checked)} />{event.name}</label> })}</div></article>)}</div></details></section>}
     </>}
@@ -4883,6 +4879,8 @@ function GodparentPortal({ notify }) {
     {!loading && !error && <section className="role-card task-card"><div className="role-card-heading"><div><span className="eyebrow">SUAS ORIENTAÇÕES</span><h2>Combinados importantes</h2></div><span className="task-count">{tasks.filter((task) => task.status === 'done').length}/{tasks.length} concluídos</span></div>{tasks.length ? <div className="task-list">{tasks.map((task) => <button className={`task-row ${task.status === 'done' ? 'done' : ''}`} key={task.id} disabled={busyTask === task.id} onClick={() => toggleTask(task)}><span className="task-check"><Check size={14} /></span><span><strong>{task.title}</strong><small>{task.due_at ? new Date(task.due_at).toLocaleString('pt-BR') : 'Sem prazo definido'}{task.details ? ` · ${task.details}` : ''}</small></span><ChevronRight size={15} /></button>)}</div> : <p className="buffet-empty">Os noivos ainda não enviaram tarefas para você.</p>}<p className="godparent-privacy"><LockKeyhole size={14} /> Área individual. Nenhum dado ou lista de convidados é exibido.</p></section>}
   </RoleFrame>
 }
+const canRegisterEntries = (event) => event?.role === 'checkin_staff' && event.profession !== 'cerimonialista'
+
 function EventStaffPanel({ notify }) {
   const [scanResult, setScanResult] = useState(null)
   const [scanning, setScanning] = useState(false)
@@ -4909,7 +4907,8 @@ function EventStaffPanel({ notify }) {
   const refreshRosterRef = useRef(null)
   const currentEvent = events.find((event) => event.id === selectedEvent)
   const visibleGuests = guests.filter((guest) => guest.name.toLowerCase().includes(query.toLowerCase()))
-  const checkinAllowed = currentEvent?.role === 'checkin_staff'
+  const summaryOnly = Boolean(currentEvent) && !canRegisterEntries(currentEvent)
+  const checkinAllowed = canRegisterEntries(currentEvent)
   const printReport = (mode) => { setPrintMode(mode); window.setTimeout(() => { window.print(); setPrintMode('') }, 120) }
 
   async function loadEvents() {
@@ -4930,7 +4929,7 @@ function EventStaffPanel({ notify }) {
       if (!response.ok) throw new Error('Lista do evento indisponível.')
       setGuests(result.guests)
       setWalkIns(result.walkIns)
-      if (events.find((event) => event.id === eventId)?.role === 'checkin_staff') {
+      if (canRegisterEntries(events.find((event) => event.id === eventId))) {
         const rosterResponse = await fetch(`/api/staff/events/${eventId}/offline-roster`)
         if (!rosterResponse.ok) throw new Error('Nao foi possivel preparar a lista offline.')
         const roster = await rosterResponse.json()
@@ -5295,12 +5294,13 @@ function EventStaffPanel({ notify }) {
   </RoleFrame>
 
   const eventDate = currentEvent?.starts_at ? new Date(currentEvent.starts_at).toLocaleString('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }) : 'Data não definida'
-  return <RoleFrame icon={ListChecks} eyebrow="EQUIPE DO EVENTO" title={checkinAllowed ? 'Controle de entrada.' : 'Nomes dos convidados do evento.'} description={checkinAllowed ? 'A lista mostra somente presenças confirmadas e autorizadas para os eventos selecionados.' : 'Você consulta somente os nomes da lista dos eventos atribuídos.'} className={`staff-checkin-portal staff-print-${printMode}`} secure headerAction={<button className="button-outline" disabled={busy} onClick={logoutStaff} title={!isOnline ? 'Bloqueia esta tela e preserva as entradas offline pendentes' : ''}>{isOnline ? 'Sair' : 'Bloquear aparelho'}</button>}>
+  return <RoleFrame icon={ListChecks} eyebrow="EQUIPE DO EVENTO" title={summaryOnly ? 'Resumo do evento.' : 'Controle de entrada.'} description={summaryOnly ? 'Dias que faltam, confirmações, chegadas e a planilha final.' : 'A lista mostra somente presenças confirmadas e autorizadas para os eventos selecionados.'} className={`staff-checkin-portal staff-print-${printMode}`} secure headerAction={<button className="button-outline" disabled={busy} onClick={logoutStaff} title={!isOnline ? 'Bloqueia esta tela e preserva as entradas offline pendentes' : ''}>{isOnline ? 'Sair' : 'Bloquear aparelho'}</button>}>
     {events.length > 1 && <label className="staff-event-select">Evento<select value={selectedEvent} onChange={(event) => setSelectedEvent(event.target.value)}>{events.map((event) => <option key={event.id} value={event.id}>{event.name} · {event.starts_at ? new Date(event.starts_at).toLocaleDateString('pt-BR') : 'sem data'}</option>)}</select></label>}
     {error && <p className="admin-form-error" role="alert">{error}</p>}
     {checkinAllowed && <div className="staff-offline-status" role="status"><span className={isOnline ? 'staff-online' : 'staff-offline'}>{isOnline ? 'Conexão ativa' : 'Modo offline'}</span><span>{pendingCheckins.length} {pendingCheckins.length === 1 ? 'entrada aguardando sincronização' : 'entradas aguardando sincronização'}</span>{offlineRoster.length > 0 && <span>Lista temporária preparada neste dispositivo</span>}{isOnline && pendingCheckins.length > 0 && <button className="button-outline" disabled={busy} onClick={() => syncPendingCheckins().catch((cause) => setError(friendlyErrorMessage(cause)))}>Sincronizar agora</button>}</div>}
     {!events.length && <p className="buffet-empty">Nenhum evento foi atribuído a esta conta.</p>}
-    {currentEvent && <>
+    {summaryOnly && <CeremonySummary event={currentEvent} guests={guests} walkIns={walkIns} />}
+    {checkinAllowed && <>
       <AttendanceTiles confirmed={guests.length} arrived={guests.filter((guest) => guest.checked_in_at).length} extras={walkIns.reduce((total, guest) => total + guest.party_size, 0)} />
       {checkinAllowed && <section className="role-card staff-scanner-card"><div className="role-card-heading"><div><span className="eyebrow">LEITOR DO EVENTO</span><h2>Entrada por QR code</h2></div><QrCode size={20} /></div>{scannerOpen ? <QrCamera onDecode={scanInvitation} onError={(message) => { setError(message); setScannerOpen(false) }} /> : <button className="button-primary" disabled={busy} onClick={() => { setError(''); setScannerOpen(true) }}><Camera size={16} /> Escanear QR Code</button>}<p>Ao ler, a entrada é registrada na hora e aparece uma tela grande com o resultado: verde libera, amarelo já entrou, vermelho não libera.</p></section>}
       {checkinAllowed && <ScanResult result={scanResult} checking={scanning} onNext={readNextInvitation} onClose={closeScanResult} />}

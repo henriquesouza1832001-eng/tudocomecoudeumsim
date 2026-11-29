@@ -740,3 +740,8 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 - Pedido do dono: o preparo do casamento pode levar anos. O link individual do convidado não vence; ver o convite no painel devolve o mesmo link e só gera outro com confirmação.
 - O link da equipe não vence enquanto o acesso estiver ativo e, depois de ativado, continua abrindo a entrada por senha. O dono decidiu que várias pessoas da portaria usam o mesmo link e a mesma conta, em aparelhos diferentes; o registro de entrada passa a identificar a conta compartilhada, não a pessoa. Sessões de contas somente de equipe duram 30 dias. Convites de administrador, editor e leitor continuam com 7 dias.
 - Painel do casal (Início e Confirmações) e área da equipe mostram quantos confirmaram, quantos chegaram, quantos faltam e entradas de última hora, atualizando sozinhos.
+
+## 39. Tela do cerimonial e janela do convite, 29/11/2026
+
+- Pedido do dono: a função Cerimonialista mostra somente os dias que faltam, quantos confirmaram, quantos chegaram e o download da planilha final (CSV com nomes, chegada e totais, sem contatos). Não lê QR code nem registra entradas, também no servidor. A função Segurança mantém o controle de entrada.
+- O link individual do convidado abre em uma janela sobre a página, com o nome e o contato daquela pessoa. A aba Convidados usa uma única coluna em todas as suas áreas.

@@ -8,6 +8,14 @@
 .attendance-extras { margin: 0; font-size: 13.5px; line-height: 1.45; color: #263b31; }
 .team-entry-address { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: #e4efe9; color: #263b31; font-size: 14px; overflow-wrap: anywhere; }
 .team-entry-address button { min-height: 44px; }
+.attendance-tiles.attendance-tiles-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ceremony-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; font-family: 'DM Sans', system-ui, sans-serif; text-align: center; }
+.ceremony-summary h2 { margin: 0; }
+.ceremony-countdown { margin: 0; padding: 18px 12px; display: grid; justify-items: center; gap: 4px; border-radius: 14px; background: #e4efe9; color: #263b31; }
+.ceremony-countdown strong { font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; }
+.ceremony-countdown span { font-size: 16px; }
+.ceremony-summary > button { min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.ceremony-summary small { color: #6d726b; font-size: 12.5px; line-height: 1.45; }
 @media print {
   .attendance-counts { display: none; }
 }

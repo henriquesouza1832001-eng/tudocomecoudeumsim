@@ -30,7 +30,7 @@ function database() {
     sqlite.prepare("INSERT INTO accounts (id,email,password_hash,status,email_verified_at) VALUES (?,?,?,'active',CURRENT_TIMESTAMP)").run(account, `${account}@example.test`, 'test-only')
     sqlite.prepare('INSERT INTO auth_sessions (id,account_id,token_hash,expires_at) VALUES (?,?,?,?)').run(account, account, createHash('sha256').update(`${account}-session`).digest('base64url'), new Date(Date.now() + 3600000).toISOString())
     if (account === 'couple' || account === 'other') sqlite.prepare("INSERT INTO weddings (id,slug,owner_account_id,status,partner_one_name,partner_two_name) VALUES (?,?,?,'active','Ana','Caio')").run(account === 'couple' ? 'wedding-1' : 'wedding-2', `${account}-wedding`, account)
-    sqlite.prepare('INSERT INTO wedding_memberships (id,wedding_id,account_id,role) VALUES (?,?,?,?)').run(account, account === 'other' ? 'wedding-2' : 'wedding-1', account, role)
+    sqlite.prepare('INSERT INTO wedding_memberships (id,wedding_id,account_id,role,profession) VALUES (?,?,?,?,?)').run(account, account === 'other' ? 'wedding-2' : 'wedding-1', account, role, role === 'checkin_staff' ? 'seguranca' : 'cerimonialista')
   }
   return { DB, sqlite }
 }

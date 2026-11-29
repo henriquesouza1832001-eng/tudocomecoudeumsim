@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import './attendance-counts.css'
 
-export function AttendanceTiles({ confirmed, arrived, extras = 0 }) {
-  const items = [[confirmed, confirmed === 1 ? 'confirmou' : 'confirmaram'], [arrived, arrived === 1 ? 'chegou' : 'chegaram'], [Math.max(0, confirmed - arrived), 'faltam chegar']]
+export function AttendanceTiles({ confirmed, arrived, extras = 0, showMissing = true }) {
+  const items = [[confirmed, confirmed === 1 ? 'confirmou' : 'confirmaram'], [arrived, arrived === 1 ? 'chegou' : 'chegaram'], [Math.max(0, confirmed - arrived), 'faltam chegar']].slice(0, showMissing ? 3 : 2)
   return <>
-    <ul className="attendance-tiles">{items.map(([value, label], index) => <li key={label} className={index === 1 ? 'attendance-arrived' : undefined}><strong>{value}</strong><span>{label}</span></li>)}</ul>
+    <ul className={showMissing ? 'attendance-tiles' : 'attendance-tiles attendance-tiles-pair'}>{items.map(([value, label], index) => <li key={label} className={index === 1 ? 'attendance-arrived' : undefined}><strong>{value}</strong><span>{label}</span></li>)}</ul>
     {extras > 0 && <p className="attendance-extras">Mais {extras} {extras === 1 ? 'pessoa entrou' : 'pessoas entraram'} sem confirmação (última hora). Total na festa: {arrived + extras}.</p>}
   </>
 }

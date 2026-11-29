@@ -3031,11 +3031,6 @@ img { display: block; max-width: 100%; }
 .couple-role-page .couple-nav-guide span { color: #788075; font-size: 12px; line-height: 1.45; }
 .couple-role-page .couple-panel-content { min-width: 0; grid-column: 2; display: grid; align-content: start; gap: 16px; }
 .couple-role-page .couple-panel-content > * { min-width: 0; margin: 0; }
-.couple-role-page .couple-panel-content:has(.guest-import-card) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.couple-role-page .couple-panel-content:has(.guest-import-card) > .guest-import-card,
-.couple-role-page .couple-panel-content:has(.guest-import-card) > .guest-manual-card,
-.couple-role-page .couple-panel-content:has(.guest-import-card) > .superadmin-card,
-.couple-role-page .couple-panel-content:has(.guest-import-card) > .couple-inline-rsvps { grid-column: 1 / -1; }
 .couple-role-page .guest-wall-moderation { grid-column: 1 / -1; background: #fffdfa; }
 .couple-role-page .guest-wall-message-list { display: grid; gap: 10px; }
 .couple-role-page .guest-wall-message-list article { padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; border: 1px solid #e0ded5; background: #fffefa; }
@@ -3083,7 +3078,6 @@ img { display: block; max-width: 100%; }
   .couple-role-page .couple-nav-guide span { color: #788075; font-size: 12px; line-height: 1.45; }
   .couple-role-page .role-main > .couple-panel-tabs > button { min-height: 54px; justify-content: flex-start; }
   .couple-role-page .couple-panel-tabs > button > span { text-align: left; }
-  .couple-role-page .couple-panel-content:has(.guest-import-card) { display: grid; grid-template-columns: minmax(0, 1fr); }
   .couple-role-page .guest-manual-card .couple-guest-form { grid-template-columns: minmax(0, 1fr); }
   .couple-role-page .guest-manual-card .couple-guest-form > * { grid-column: auto; }
   .couple-role-page .guest-extra-fields { grid-column: 1 / -1 !important; }
