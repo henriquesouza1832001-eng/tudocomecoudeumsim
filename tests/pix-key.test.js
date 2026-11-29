@@ -17,3 +17,7 @@ test('rejects arbitrary text, malformed emails, and documents with invalid check
     assert.equal(isValidPixKey(key), false, key)
   }
 })
+
+test('rejects keys made of one repeated digit', () => {
+  for (const key of ['00000000000000', '11111111111', '+55 11 11111 1111']) assert.equal(isValidPixKey(key), false, key)
+})

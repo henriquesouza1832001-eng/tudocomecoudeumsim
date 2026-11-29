@@ -25,7 +25,7 @@
 .lp-eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--terra);margin-bottom:12px}
 .lp-lead{color:var(--muted);font-size:17px;max-width:46ch;margin-top:14px}
 
-/* 1 hero */
+
 .lp .lp-hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding-top:40px;padding-bottom:48px;min-height:0}
 .lp h1{font-size:clamp(36px,4.8vw,56px);line-height:1.08;max-width:15ch}
 .lp-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:28px}
@@ -34,7 +34,7 @@
 
 .lp-phone-hero{position:absolute;left:0;bottom:-8px;z-index:2}
 
-/* celular do convite: 300x630 (~9:19) */
+
 .lp-phone{position:relative;width:300px;height:630px;padding:9px;background:#14120F;border-radius:46px;box-shadow:0 28px 50px -18px rgba(29,27,24,.38);flex:none}
 .lp-phone-screen{position:relative;height:100%;background:var(--paper);border-radius:37px;overflow:hidden;color:var(--ink);display:flex;flex-direction:column}
 .lp-phone-notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:82px;height:22px;background:#14120F;border-radius:14px;z-index:3}
@@ -57,7 +57,7 @@
 .lp-phone-scale{width:165px;height:347px}
 .lp-phone-scale-inner{transform:scale(.55);transform-origin:top left;width:300px;height:630px}
 
-/* 2 steps */
+
 .lp .lp-steps{background:var(--sand);padding-top:48px;padding-bottom:48px}
 .lp-steps h2{margin-bottom:28px}
 .lp-steps ol{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
@@ -66,14 +66,14 @@
 .lp-steps h3{font-size:17px;font-weight:600;line-height:1.3}
 .lp-steps p{color:var(--muted);font-size:15px;margin-top:4px}
 
-/* 3 invite */
+
 .lp .lp-invite{display:grid;grid-template-columns:auto 1fr;gap:64px;align-items:center;justify-content:center}
 .lp-invite-copy h2{max-width:20ch}
 .lp-points{display:flex;gap:12px 28px;flex-wrap:wrap;margin:26px 0 12px}
 .lp-points li{display:flex;align-items:center;gap:10px;font-weight:500;font-size:15px}
 .lp-points svg{color:var(--ok)}
 
-/* 4 album */
+
 .lp .lp-album{background:#fff;border-top:1px solid var(--sand);border-bottom:1px solid var(--sand)}
 .lp-album h2{max-width:26ch}
 .lp-album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:28px}
@@ -82,7 +82,7 @@
 .lp-album figure{margin:0}
 .lp-note{margin-top:20px;color:var(--muted);font-size:14px}
 
-/* 5 panel */
+
 .lp-panel h2{margin-bottom:28px;max-width:26ch}
 .lp-panel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .lp-panel-grid li{background:#fff;border:1px solid var(--sand);border-radius:8px;overflow:hidden}
@@ -91,7 +91,7 @@
 .lp-panel-grid h3{font-size:18px;font-weight:600}
 .lp-panel-grid p{color:var(--muted);font-size:15px;margin-top:6px}
 
-/* 6 faq */
+
 .lp .lp-faq{background:var(--sand);padding-top:48px;padding-bottom:48px}
 .lp-faq h2{margin-bottom:20px}
 .lp-faq>div{max-width:760px}
@@ -102,7 +102,7 @@
 .lp-faq details[open] summary::after{content:'–'}
 .lp-faq details p{padding:0 0 16px;color:var(--muted);font-size:15px;max-width:60ch}
 
-/* 7 closing */
+
 .lp .lp-closing{position:relative;padding:0;height:340px;color:#fff;display:flex;align-items:center}
 .lp-closing img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 85%}
 .lp-closing::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(29,27,24,.78),rgba(29,27,24,.25));z-index:1}

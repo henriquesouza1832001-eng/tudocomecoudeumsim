@@ -23,8 +23,6 @@ function countText(days) {
   return days === 1 ? 'Falta 1 dia' : `Faltam ${days} dias`
 }
 
-/* Convite de exemplo. Sem `live`: data fixa de 19 de dezembro, 17h (se já passou, usa o ano seguinte; nunca mostra data passada).
-   Com `live`: reflete nomes, data, áreas e presentes informados no cadastro. */
 export function InvitePhoneCard({ live = false, names = ['', ''], date = '', time = '', areas = [], gifts = '' }) {
   let label, count, title = 'Lívia', second = 'Caio'
   if (live) {
@@ -63,7 +61,6 @@ export function InvitePhoneCard({ live = false, names = ['', ''], date = '', tim
   </div>
 }
 
-/* scale < 1 reduz o mesmo convite (300×630) sem mudar a proporção. */
 export default function InvitePhone({ scale = 1, ...props }) {
   if (scale === 1) return <InvitePhoneCard {...props} />
   return <div style={{ width: 300 * scale, height: 630 * scale }}><div style={{ width: 300, height: 630, transform: `scale(${scale})`, transformOrigin: 'top left' }}><InvitePhoneCard {...props} /></div></div>

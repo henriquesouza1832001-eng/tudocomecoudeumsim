@@ -1,7 +1,7 @@
 .lp-phone{--ink:#1D1B18;--terra-d:#7F3B24;--sand:#E9DFD0;--paper:#FAF8F4;--muted:#5C564E;font-family:'Inter Variable',Inter,system-ui,sans-serif;line-height:1.5}
 .lp-phone p{margin:0}
 .lp-phone-names{font-family:'Fraunces Variable',Fraunces,Georgia,serif}
-/* celular do convite: 300x630 (~9:19) */
+
 .lp-phone{position:relative;width:300px;height:630px;padding:9px;background:#14120F;border-radius:46px;box-shadow:0 28px 50px -18px rgba(29,27,24,.38);flex:none}
 .lp-phone-screen{position:relative;height:100%;background:var(--paper);border-radius:37px;overflow:hidden;color:var(--ink);display:flex;flex-direction:column}
 .lp-phone-notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:82px;height:22px;background:#14120F;border-radius:14px;z-index:3}

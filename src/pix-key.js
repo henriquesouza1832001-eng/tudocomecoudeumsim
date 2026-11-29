@@ -37,6 +37,7 @@ export function isValidPixKey(value) {
   const key = value.trim()
   if (!key || key.length > 200) return false
   if (/^[^\s@]{1,64}@[^\s@.]+(?:\.[^\s@.]+)+$/.test(key) && key.length <= 77) return true
+  if (/^(\d)\1+$/.test(key.replace(/[\s().+\-/]/g, ''))) return false
   const document = key.replace(/[.\-/]/g, '').toUpperCase()
   if (validCpf(document) || validCnpj(document)) return true
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key)) return true

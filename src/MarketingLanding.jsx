@@ -3,12 +3,6 @@ import '@fontsource-variable/inter'
 import './landing-v2.css'
 import { PRODUCT_NAME } from './product-config.js'
 
-/*
- * Créditos das fotos (licença Unsplash — uso comercial livre, atribuição opcional).
- * Arquivos em /images/fotos/*.webp; IDs conhecidos: 1519741497674-611481863552, 1522673607200-164d1b6ce486, 1537633552985-df8429e8048b.
- * Os nomes dos fotógrafos não puderam ser confirmados automaticamente (Unsplash bloqueia robôs).
- */
-
 const PHOTOS = {
   hero: '/images/fotos/hero-casal.webp',
   convite: '/images/fotos/convite-casal.webp',
@@ -30,7 +24,6 @@ const ICONS = {
 
 const EVENT_HOUR = 17
 function nextEvent() {
-  // Data fixa do exemplo: 19 de dezembro, 17h. Se já passou, usa o mesmo dia do ano seguinte; nunca mostra data passada.
   const now = new Date()
   let d = new Date(now.getFullYear(), 11, 19, EVENT_HOUR)
   if (d < now) d = new Date(now.getFullYear() + 1, 11, 19, EVENT_HOUR)
