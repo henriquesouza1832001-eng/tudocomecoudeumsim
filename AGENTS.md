@@ -730,3 +730,7 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 ## 36. Resultado da leitura na entrada, 29/11/2026
 
 - Pedido do dono: toda leitura ou registro manual abre uma tela cheia (verde libera, amarelo já entrou, vermelho não libera) com o nome, e só fecha no toque. O registro continua automático na leitura. Horários de entrada vêm do D1 em UTC e são exibidos no horário local por `src/checkin-time.js`.
+
+## 37. Aba Convidados simplificada, 29/11/2026
+
+- Pedido do dono: aba mais simples e autoexplicativa. Resumo no topo, seis áreas (Lista, Confirmações, Planilha, Padrinhos, Recados, Regras), uma por vez, cada uma com título e explicação curta, e botões com texto na lista. As funções permanecem as mesmas.
