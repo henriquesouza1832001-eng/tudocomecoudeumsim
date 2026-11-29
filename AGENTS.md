@@ -670,3 +670,11 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 - A lista pública exige uma chave Pix ativa e publicada. O valor total e a chave são apresentados no convite, com cópia manual da chave e titular.
 - Novos presentes são gravados como `pix_direct`. A API rejeita criação e edição com `store_link`, e respostas públicas não expõem URLs de loja. Registros antigos de loja podem ser editados/restaurados como Pix; nunca devem abrir redirecionamento externo.
 - Esta decisão substitui as instruções anteriores que permitiam presentes por links de lojas. As anotações datadas permanecem como histórico, não como comportamento atual.
+
+## 27. Layout no celular aprovado em 28/11/2026
+
+- O dono aprovou a publicação do desenho para telas de até 700 px, concentrado em `src/mobile-visual.css` e no final de `src/landing-v2.css`. O computador mantém o desenho anterior.
+- Prioridades no celular: pouca rolagem, escala única de títulos, textos, botões e campos, e a aparência da aba Presentes como referência para as demais abas do painel (faixa com foto, cartões brancos arredondados, botões verdes ou brancos).
+- No painel, opções do editor e formulários secundários ficam em blocos recolhíveis, fotos deslizam na horizontal e os atalhos de Convidados e Eventos ficam ocultos.
+- Na landing, o topo mostra somente Entrar; Criar meu site aparece no início e no fim da página.
+- No convite, história e recado da capa usam a fonte de leitura; nomes e títulos mantêm a fonte do tema.
