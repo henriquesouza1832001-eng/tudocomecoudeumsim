@@ -773,3 +773,7 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 ## 45. Barra única no painel, 29/11/2026
 
 - Pedido do dono: o painel do casal tem uma só barra, com a logo pequena à esquerda, as áreas no meio e uma engrenagem à direita com Ajuda, Tour do painel, Editar site, Ver convite publicado e Sair. No celular, logo e engrenagem ficam acima das áreas.
+
+## 46. Telas em telefone, tablet e computador, 29/11/2026
+
+- Pedido do dono: o site se ajusta a Android, iPhone, tablet e computador. Regras em `src/responsive.css`: campos com 16 px em telas de toque para o iPhone não ampliar a página, textos pequenos legíveis, botões com altura de toque, barra do painel antes do nome do casal e resumo de convidados em duas colunas em telas muito estreitas.
