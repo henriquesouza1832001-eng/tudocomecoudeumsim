@@ -136,3 +136,16 @@ fieldset.su-group legend{padding:0;margin-bottom:10px}
 .role-page.signup-v2.signup-v2 .su-card input:not([type=checkbox]):not([type=radio]){border-radius:10px}
 #su-strength:empty{margin:-20px 0 0;height:0}
 .su-security{min-height:0}
+
+@media (min-width: 901px) {
+  .signup-v2.signup-v2 .su-layout { width: 100%; min-height: calc(100vh - 72px); margin: 0; padding: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'aside main'; gap: 0; align-items: stretch; }
+  .signup-v2.signup-v2 .su-aside { position: sticky; top: 0; align-self: start; height: 100vh; max-height: 100vh; margin: 0; overflow: hidden; }
+  .signup-v2.signup-v2 .su-photo { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; object-position: 50% 28%; }
+  .signup-v2.signup-v2 .su-phone { right: 32px; bottom: 32px; left: auto; }
+  .signup-v2.signup-v2 .su-photo-credit { right: auto; left: 12px; }
+  .signup-v2.signup-v2 .su-main { width: 100%; max-width: 640px; justify-self: center; align-self: center; padding: 48px 40px 72px; }
+}
+
+@media (min-width: 901px) and (max-height: 640px) {
+  .signup-v2.signup-v2 .su-phone { display: none; }
+}

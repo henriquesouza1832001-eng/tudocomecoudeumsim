@@ -788,3 +788,10 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 - As imagens em `public/images/vitrine/` foram capturadas em ambiente local com o conteúdo publicado do casal, chave Pix, convidados e valores fictícios. Temas de exemplo usam nomes e foto ilustrativa.
 - Enviada somente à branch de prévia. Publicar depois da aprovação do dono, que deve confirmar a autorização do casal para uso do nome e das fotos.
 - Pedido do dono: a vitrine não mostra data, horário nem local reais do casamento; usa valores de exemplo.
+
+## 49. Capa igual em todos os aparelhos, barra do convite e cadastro, 29/11/2026
+
+- Pedido do dono: a capa "Sobre a foto" segue no celular o mesmo alinhamento e a mesma posição escolhidos, com o texto sobre a foto. Esta decisão substitui, nessa composição, a regra das seções 33 e 44 de texto fora da foto no celular. As composições lado a lado e editorial continuam empilhadas.
+- A barra do convite, a partir de 901 px, mostra o nome do casal no alto e os itens em uma linha cada, sem quebrar o texto.
+- As seções do convite mantêm largura de leitura em telas largas.
+- O cadastro usa foto real com crédito, em duas colunas no computador.

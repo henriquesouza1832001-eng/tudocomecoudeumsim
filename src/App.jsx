@@ -1542,9 +1542,10 @@ function CoupleSignup() {
   return <RoleFrame icon={Heart} eyebrow="ESPAÇO DOS NOIVOS" title={stepTitles[step - 1]} compactIntro secure secureName="Cadastro dos noivos" secureFooter="Acesso individual" className="signup-v2">
     <div className="su-layout">
       <aside className="su-aside" aria-label="Prévia do convite">
-        <img className="su-photo" src="/images/ilustracoes/hero-noivos.svg" alt="Ilustração de um arco de flores com duas cadeiras decoradas" width="880" height="1100" loading="lazy" decoding="async" />
+        <img className="su-photo" src="/images/fotos/hero-casal.webp" alt="Noivos de mãos dadas em um jardim no dia do casamento" width="880" height="1173" fetchPriority="high" decoding="async" />
+        <span className="su-photo-credit">Fotos: <a href="https://www.pexels.com/pt-br/foto/cerimonia-de-casamento-elegante-ao-ar-livre-com-um-casal-feliz-40144234/" target="_blank" rel="noreferrer">Albino Sambo</a> · <a href="https://www.pexels.com/photo/bride-and-groom-kissing-passionately-7119190/" target="_blank" rel="noreferrer">Pavel Danilyuk</a> · <a href="https://www.pexels.com/pt-br/" target="_blank" rel="noreferrer">Pexels</a></span>
         <div className="su-strip-text" aria-hidden="true"><strong>{previewNames}</strong><span>{previewDate}</span></div>
-        <div className="su-phone"><InvitePhone scale={0.72} live names={[partnerOneName, partnerTwoName]} date={eventDate} time={eventTime} areas={enabledAreas} gifts={giftShort[giftPreference]} /></div>
+        <div className="su-phone"><InvitePhone scale={0.72} live photoSrc="/images/fotos/convite-casal.webp" names={[partnerOneName, partnerTwoName]} date={eventDate} time={eventTime} areas={enabledAreas} gifts={giftShort[giftPreference]} /></div>
       </aside>
       <div className="su-main">
         {submitted ? <section className="su-card" aria-labelledby="su-title">

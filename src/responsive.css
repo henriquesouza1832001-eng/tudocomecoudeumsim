@@ -90,3 +90,74 @@
     min-width: 0;
   }
 }
+
+@media (min-width: 701px) {
+  .public-wedding-page.public-wedding-page :is(.public-wedding-story, .public-wedding-timeline, .public-wedding-countdown, .public-wedding-events, .public-wedding-details, .public-wedding-gallery, .public-wedding-gifts, .public-wedding-pix, .public-wedding-rsvp, .public-wedding-wall, .public-wedding-display-cta) {
+    width: 100%;
+    max-width: none;
+    padding-inline: max(24px, calc((100% - var(--section-measure, 1080px)) / 2));
+  }
+
+  .public-wedding-page.public-wedding-page :is(.public-wedding-rsvp, .public-wedding-wall) {
+    --section-measure: 640px;
+  }
+
+  .public-wedding-page.public-wedding-page .public-wedding-story {
+    --section-measure: 820px;
+  }
+}
+
+@media (min-width: 901px) {
+  .public-wedding-page.public-wedding-page.public-wedding-page .public-wedding-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: auto;
+    padding: 10px 20px 8px;
+  }
+
+  .public-wedding-page.public-wedding-page.public-wedding-page .public-wedding-header > a:first-child {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .public-wedding-page.public-wedding-page.public-wedding-page .public-wedding-header nav {
+    width: 100%;
+    max-width: 1420px;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 2px;
+  }
+
+  .public-wedding-page.public-wedding-page.public-wedding-page .public-wedding-header nav > a,
+  .public-wedding-page.public-wedding-page.public-wedding-page .public-wedding-header nav .public-wedding-giving-menu > button {
+    min-height: 36px;
+    padding: 0 7px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    font-size: 13.5px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .public-wedding-page.public-wedding-page.public-wedding-page .public-wedding-header nav > a:hover,
+  .public-wedding-page.public-wedding-page.public-wedding-page .public-wedding-header nav .public-wedding-giving-menu > button:hover {
+    background: color-mix(in srgb, var(--forest) 9%, transparent);
+  }
+}
+
+@media (min-width: 901px) {
+  .public-wedding-page.public-wedding-page.public-wedding-page .public-wedding-header nav .public-wedding-giving-menu {
+    width: auto;
+    flex: 0 0 auto;
+    margin: 0;
+  }
+}
