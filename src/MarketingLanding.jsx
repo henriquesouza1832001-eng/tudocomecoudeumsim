@@ -7,7 +7,7 @@ import '@fontsource/dm-sans/latin-700.css'
 import './landing-v2.css'
 import { PRODUCT_NAME } from './product-config.js'
 
-const SHOT = (name) => `/images/vitrine/${name}.webp`
+const SHOT = (name) => `/images/vitrine/${name}.webp?v=3`
 
 const INVITE_SCREENS = [
   ['convite-capa', 'A capa', 'Tela inicial de um convite de exemplo, com a foto do casal, a data e o botão Confirmar presença'],
