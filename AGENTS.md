@@ -760,3 +760,7 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 
 - Pedido do dono: o link de cada casal mostra nomes, data, horário e foto de capa publicados na prévia do WhatsApp. Vale para o subdomínio, para `/casamento/<endereço>` e para os links individuais, que passam a levar `?casamento=<endereço>` antes do código. Links antigos continuam funcionando com a prévia genérica.
 - O subdomínio depende do Worker, publicado manualmente com autorização.
+
+## 43. Excluir foto em uso, 29/11/2026
+
+- Pedido do dono: excluir uma foto em uso a retira, depois da confirmação, do rascunho e do convite publicado, sem publicar as demais mudanças do rascunho. A confirmação informa onde a foto aparece.

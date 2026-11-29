@@ -3629,33 +3629,34 @@ function CoupleSiteEditor({ wedding, events = [], gifts = [], config, savedConfi
   }
 
   async function deleteSiteMedia(item) {
-    const usages = []
-    for (const [label, current] of [['rascunho', config], ['convite publicado', publishedConfig]]) {
+    const uses = []
+    for (const current of [config, publishedConfig]) {
       if (!current) continue
-      if (current.coverPhotoId === item.id) usages.push(`${label}: foto principal da capa`)
-      if (current.coverGallery?.includes(item.id)) usages.push(`${label}: carrossel da capa`)
-      if (current.siteGallery?.includes(item.id)) usages.push(`${label}: galeria do site`)
-      if (current.siteCarouselPhotos?.includes(item.id)) usages.push(`${label}: carrossel do convite`)
-      if (current.coverVideoId === item.id) usages.push(`${label}: vídeo de abertura`)
-      if (current.timeline?.some((milestone) => milestone.photoId === item.id)) usages.push(`${label}: linha do tempo`)
-      if (current.godparents?.some((person) => person.photoId === item.id)) usages.push(`${label}: padrinhos e madrinhas`)
-      if (Object.values(current.giftPresentation || {}).some((gift) => gift?.photoId === item.id)) usages.push(`${label}: foto de presente`)
+      if (current.coverPhotoId === item.id) uses.push('foto principal da capa')
+      if (current.coverGallery?.includes(item.id)) uses.push('carrossel da capa')
+      if (current.siteGallery?.includes(item.id)) uses.push('galeria do site')
+      if (current.siteCarouselPhotos?.includes(item.id)) uses.push('carrossel do convite')
+      if (current.coverVideoId === item.id) uses.push('vídeo de abertura')
+      if (current.timeline?.some((milestone) => milestone.photoId === item.id)) uses.push('linha do tempo')
+      if (current.godparents?.some((person) => person.photoId === item.id)) uses.push('padrinhos e madrinhas')
+      if (Object.values(current.giftPresentation || {}).some((gift) => gift?.photoId === item.id)) uses.push('foto de presente')
     }
-    const isPublished = usages.some((usage) => usage.startsWith('convite publicado:'))
-    const usageText = usages.length ? `\n\nEsta foto está sendo utilizada na capa ou na galeria do convite. ${isPublished ? 'Substitua-a e publique a alteração antes de excluí-la.' : 'Remova-a desses locais e salve o rascunho antes de excluí-la.'}` : ''
-    if (!await confirmAction(`Deseja excluir esta foto? Essa ação não poderá ser desfeita.${usageText}`, 'Excluir foto', 'Excluir foto', true)) return
+    const places = [...new Set(uses)]
+    const inInvitation = Boolean(publishedConfig) && JSON.stringify(publishedConfig).includes(item.id)
+    const warning = places.length ? `\n\nEla será retirada de: ${places.join(', ')}.${inInvitation ? ' Ela sai também do convite que os convidados veem, sem publicar as outras mudanças do rascunho.' : ''}${places.includes('foto principal da capa') ? ' A capa ficará sem foto principal até vocês escolherem outra.' : ''}` : ''
+    if (!await confirmAction(`Deseja excluir esta foto? Essa ação não poderá ser desfeita.${warning}`, 'Excluir foto', 'Excluir foto', true)) return
     setMediaBusy(true)
     setMediaError('')
     try {
-      const response = await fetch(`/api/couple/weddings/${wedding.id}/site-media/${item.id}`, { method: 'DELETE' })
-      const result = await response.json().catch(() => ({}))
-      if (!response.ok) {
-        if (result.error === 'site_media_in_use') {
-          const isPublished = (result.references || []).some((reference) => reference.startsWith('convite publicado:'))
-          throw new Error(isPublished ? 'Esta foto ainda está sendo usada no convite publicado. Escolham outra foto, salvem e publiquem a alteração antes de excluí-la.' : 'Esta foto ainda está sendo usada no rascunho. Escolham outra foto ou removam-na da capa e da galeria; depois salvem o rascunho antes de excluí-la.')
-        }
-        throw new Error('Não foi possível excluir esta foto. Atualize a página e tente novamente.')
+      const address = `/api/couple/weddings/${wedding.id}/site-media/${item.id}`
+      let response = await fetch(places.length ? `${address}?remove=1` : address, { method: 'DELETE' })
+      let result = await response.json().catch(() => ({}))
+      if (!response.ok && result.error === 'site_media_in_use' && !places.length) {
+        if (!await confirmAction('Esta foto ainda aparece no convite. Excluir mesmo assim e retirá-la de todos os lugares?', 'Excluir foto', 'Excluir foto', true)) return
+        response = await fetch(`${address}?remove=1`, { method: 'DELETE' })
+        result = await response.json().catch(() => ({}))
       }
+      if (!response.ok) throw new Error('Não foi possível excluir esta foto. Atualizem a página e tentem novamente.')
       const url = mediaUrls[item.id]
       if (url) {
         URL.revokeObjectURL(url)
@@ -3670,9 +3671,10 @@ function CoupleSiteEditor({ wedding, events = [], gifts = [], config, savedConfi
         const imageAltTexts = Object.fromEntries(Object.entries(current.imageAltTexts || {}).filter(([id]) => id !== item.id))
         return { ...current, coverPhotoId: current.coverPhotoId === item.id ? null : current.coverPhotoId, coverGallery: (current.coverGallery || []).filter((id) => id !== item.id), siteGallery, siteCarouselPhotos, imageAltTexts, siteCarouselEnabled: siteCarouselPhotos.length ? current.siteCarouselEnabled : false, siteCarouselAutoplay: siteCarouselPhotos.length > 1 ? current.siteCarouselAutoplay : false, timeline: (current.timeline || []).map((milestone) => milestone.photoId === item.id ? { ...milestone, photoId: null } : milestone), godparents: (current.godparents || []).map((person) => person.photoId === item.id ? { ...person, photoId: null } : person), giftPresentation: Object.fromEntries(Object.entries(current.giftPresentation || {}).map(([giftId, gift]) => [giftId, gift.photoId === item.id ? { ...gift, photoId: null } : gift])), enabledSections: siteGallery.length ? current.enabledSections : (current.enabledSections || []).filter((section) => section !== 'Galeria de fotos'), coverVideoId: current.coverVideoId === item.id ? null : current.coverVideoId }
       })
-      notify('Foto excluída do armazenamento deste casamento.')
+      notify('Foto excluída.')
     } catch (error) {
       setMediaError(error.message)
+      notify(error.message)
     } finally {
       setMediaBusy(false)
     }

@@ -109,6 +109,27 @@ function siteMediaReferences(value, id) {
   return uses
 }
 
+function withoutSiteMedia(value, id) {
+  const config = JSON.parse(value)
+  const keep = (list) => list.filter((item) => item !== id)
+  const detach = (item) => item?.photoId === id ? { ...item, photoId: null } : item
+  if (config.coverPhotoId === id) config.coverPhotoId = null
+  if (config.coverVideoId === id) config.coverVideoId = null
+  if (Array.isArray(config.coverGallery)) config.coverGallery = keep(config.coverGallery)
+  if (Array.isArray(config.siteGallery)) config.siteGallery = keep(config.siteGallery)
+  if (Array.isArray(config.siteCarouselPhotos)) config.siteCarouselPhotos = keep(config.siteCarouselPhotos)
+  if (Array.isArray(config.coverGallery) && config.coverGallery.length < 2) config.coverCarouselEnabled = false
+  if (Array.isArray(config.siteCarouselPhotos)) {
+    if (!config.siteCarouselPhotos.length) config.siteCarouselEnabled = false
+    if (config.siteCarouselPhotos.length < 2) config.siteCarouselAutoplay = false
+  }
+  if (Array.isArray(config.timeline)) config.timeline = config.timeline.map(detach)
+  if (Array.isArray(config.godparents)) config.godparents = config.godparents.map(detach)
+  if (config.giftPresentation) config.giftPresentation = Object.fromEntries(Object.entries(config.giftPresentation).map(([giftId, item]) => [giftId, detach(item)]))
+  if (config.imageAltTexts) delete config.imageAltTexts[id]
+  return JSON.stringify(config)
+}
+
 function validGuestCamera(camera) {
   if (camera === undefined) return defaultSiteConfig.guestCamera
   if (!camera || typeof camera !== 'object' || Array.isArray(camera) || typeof camera.enabled !== 'boolean' || !Number.isInteger(camera.photoLimit)) return null
@@ -1537,7 +1558,8 @@ app.delete('/api/couple/weddings/:weddingId/site-media/:mediaId', requireSession
     ...siteMediaReferences(configs.site_config_json, mediaId).map((use) => `rascunho: ${use}`),
     ...siteMediaReferences(configs.published_site_config_json, mediaId).map((use) => `convite publicado: ${use}`),
   ]
-  if (references.length) return context.json({ error: 'site_media_in_use', references }, 409, { 'Cache-Control': 'no-store' })
+  const removeUses = context.req.query('remove') === '1'
+  if (references.length && (!removeUses || references.some((use) => use.endsWith('configuração indisponível')))) return context.json({ error: 'site_media_in_use', references }, 409, { 'Cache-Control': 'no-store' })
   let objectKey
   for (const extension of ['jpg', 'png', 'webp', 'mp4']) {
     const key = `${weddingId}/site/${mediaId}.${extension}`
@@ -1548,10 +1570,14 @@ app.delete('/api/couple/weddings/:weddingId/site-media/:mediaId', requireSession
     }
   }
   if (!objectKey) return jsonError(context, 404, 'media_not_found')
+  for (const column of ['site_config_json', 'published_site_config_json']) {
+    if (!siteMediaReferences(configs[column], mediaId).length) continue
+    await context.env.DB.prepare(`UPDATE weddings SET ${column} = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).bind(withoutSiteMedia(configs[column], mediaId), weddingId).run()
+  }
   await context.env.GUEST_PHOTOS.delete(objectKey)
   await context.env.DB.prepare(`INSERT INTO audit_logs (id, actor_account_id, wedding_id, action, target_type, target_id, details_json)
-    VALUES (?, ?, ?, 'wedding_site_media_deleted', 'site_media', ?, '{}')`)
-    .bind(crypto.randomUUID(), context.get('session').account_id, weddingId, mediaId).run()
+    VALUES (?, ?, ?, 'wedding_site_media_deleted', 'site_media', ?, ?)`)
+    .bind(crypto.randomUUID(), context.get('session').account_id, weddingId, mediaId, JSON.stringify({ removedFrom: references })).run()
   return context.json({ id: mediaId, deleted: true })
 })
 
