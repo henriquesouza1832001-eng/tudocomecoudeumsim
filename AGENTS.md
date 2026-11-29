@@ -781,3 +781,9 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 ## 47. Barra fixa no painel, 29/11/2026
 
 - Pedido do dono: a barra do painel fica parada no alto, no mesmo lugar em todas as áreas, e cada área abre do topo. Em telas de até 700 px de largura e menos de 500 px de altura, a barra rola com a página para não cobrir o conteúdo. Entre os nomes do casal e a data, no Início, há um espaço maior.
+
+## 48. Nova página inicial em avaliação, 29/11/2026
+
+- Pedido do dono: página inicial mais visual, sem aparência genérica, com casar.com e o painel do casal como referências, imagens reais do convite de Melody e Pedro e do painel, e contato de Henrique Souza no rodapé.
+- As imagens em `public/images/vitrine/` foram capturadas em ambiente local com o conteúdo publicado do casal, chave Pix, convidados e valores fictícios. Temas de exemplo usam nomes e foto ilustrativa.
+- Enviada somente à branch de prévia. Publicar depois da aprovação do dono, que deve confirmar a autorização do casal para uso do nome e das fotos.
