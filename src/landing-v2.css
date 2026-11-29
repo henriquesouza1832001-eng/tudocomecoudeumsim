@@ -146,13 +146,32 @@
 }
 @media (prefers-reduced-motion:reduce){.lp *{transition:none!important;scroll-behavior:auto!important}}
 @media (max-width:700px){
-  .lp .lp-hero{display:flex;flex-direction:column;align-items:stretch;gap:22px;padding-top:16px;padding-bottom:36px}
-  .lp .lp-hero-art{order:-1;height:430px}
-  .lp .lp-hero h1{font-size:clamp(30px,8.6vw,38px);line-height:1.12}
-  .lp .lp-hero .lp-eyebrow{margin-bottom:8px}
-  .lp .lp-hero .lp-lead{margin-top:10px;font-size:16px}
-  .lp .lp-hero .lp-actions{margin-top:18px;gap:8px}
-  .lp .lp-hero .lp-actions .lp-btn{width:100%;min-height:52px;font-size:16px}
+  .lp section.lp-hero,.lp section.lp-steps,.lp section.lp-invite,.lp section.lp-album,.lp section.lp-panel,.lp section.lp-faq{padding-top:28px;padding-bottom:28px}
+  .lp .lp-hero{display:flex;flex-direction:column;align-items:stretch;gap:18px}
+  .lp section.lp-hero{padding-top:12px}
+  .lp .lp-hero-art{order:-1;height:300px;flex:none}
+  .lp .lp-hero-art .lp-hero-photo{height:300px;object-position:50% 30%}
+  .lp .lp-hero-art .lp-phone-hero .lp-phone-scale{width:114px;height:240px}
+  .lp .lp-hero-art .lp-phone-hero .lp-phone-scale-inner{transform:scale(.38)}
+  .lp .lp-hero h1{font-size:clamp(28px,7.8vw,32px);line-height:1.14}
+  .lp h2{font-size:24px;line-height:1.2}
+  .lp .lp-eyebrow{margin-bottom:6px;font-size:12px}
+  .lp .lp-lead{margin-top:8px;font-size:15px}
+  .lp .lp-hero .lp-actions{margin-top:14px;gap:4px}
+  .lp .lp-hero .lp-actions .lp-btn{width:100%;min-height:48px;font-size:15px}
   .lp .lp-hero .lp-actions .lp-link{display:inline-flex;width:100%;justify-content:center}
+  .lp .lp-steps h2,.lp .lp-panel h2,.lp .lp-faq h2{margin-bottom:14px}
+  .lp .lp-steps ol{gap:14px}
+  .lp .lp-steps p{font-size:14px;margin-top:2px}
+  .lp section.lp-invite{display:block}
+  .lp .lp-invite>.lp-phone,.lp .lp-invite>.lp-phone-scale{display:none}
+  .lp .lp-album-grid{margin-top:14px}
+  .lp .lp-album-grid li,.lp .lp-panel-grid li{flex:0 0 64%}
+  .lp .lp-panel-grid div{padding:12px 12px 14px}
+  .lp .lp-panel-grid h3{font-size:16px}
+  .lp .lp-panel-grid p{font-size:14px;margin-top:2px}
+  .lp .lp-faq summary{min-height:48px;font-size:15px}
+  .lp .lp-closing{height:240px}
+  .lp .lp-closing h2{margin-bottom:6px}
   .lp-brand-logo{mix-blend-mode:multiply;filter:brightness(1.07) contrast(1.04)}
 }
