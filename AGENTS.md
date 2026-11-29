@@ -678,3 +678,10 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 - No painel, opções do editor e formulários secundários ficam em blocos recolhíveis, fotos deslizam na horizontal e os atalhos de Convidados e Eventos ficam ocultos.
 - Na landing, o topo mostra somente Entrar; Criar meu site aparece no início e no fim da página.
 - No convite, história e recado da capa usam a fonte de leitura; nomes e títulos mantêm a fonte do tema.
+
+## 28. Layout do painel escolhido em 29/11/2026
+
+- O dono pediu o layout parecido com as referências enviadas, mantendo as funções atuais, sem plano premium, taxa, extrato nem recursos novos de convidados ou presentes.
+- O painel abre em Início, com foto, contagem regressiva, link e compartilhamento do convite e cartões de resumo. O menu fica no topo com ícone e nome.
+- Em Personalizar, uma categoria por vez (fotos, temas e cores, capa, letras, textos, seções, detalhes e compartilhar) com a prévia ao lado no computador e abaixo no celular.
+- Esta decisão substitui a abertura do painel em Personalizar registrada nas seções 16 e 22.

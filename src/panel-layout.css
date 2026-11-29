@@ -1,0 +1,103 @@
+.couple-role-page.couple-role-page { background: #f5f3ed; }
+.couple-role-page .home-dashboard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.couple-role-page .home-hero { min-height: 280px; padding: 26px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 10px; border-radius: 20px; background-position: center; background-size: cover; color: #fff; }
+.couple-role-page .home-hero > span { font-size: 14px; }
+.couple-role-page.couple-role-page .home-hero h2 { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(28px, 4vw, 40px); font-weight: 600; line-height: 1.1; color: #fff; overflow-wrap: anywhere; }
+.couple-role-page .home-countdown { margin: 0; display: flex; gap: 22px; font-family: 'DM Sans', system-ui, sans-serif; }
+.couple-role-page .home-countdown > div { display: grid; }
+.couple-role-page .home-countdown dd { margin: 0; font-size: 24px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.couple-role-page .home-countdown dt { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+.couple-role-page .home-link { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.couple-role-page .home-link a { color: #d3efe0; font-weight: 700; }
+.couple-role-page .home-share { display: flex; flex-wrap: wrap; gap: 8px; }
+.couple-role-page .home-share :is(a, button) { min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: #fff; color: #263b31; font: 600 13.5px 'DM Sans', system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.couple-role-page .home-qr { margin: 0; padding: 18px; display: grid; justify-items: center; gap: 8px; border-radius: 18px; background: #fff; color: #5c564e; font-size: 13px; text-align: center; }
+.couple-role-page .home-cards { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; list-style: none; }
+.couple-role-page .home-cards > li { display: grid; min-width: 0; }
+.couple-role-page .home-card { min-width: 0; min-height: 170px; padding: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 1px 2px rgba(38, 59, 49, .08); color: #263b31; font-family: 'DM Sans', system-ui, sans-serif; text-align: left; cursor: pointer; }
+.couple-role-page .home-card:hover { box-shadow: 0 8px 22px rgba(38, 59, 49, .16); }
+.couple-role-page .home-card > strong { font-size: 17px; }
+.couple-role-page .home-card-value { font-size: 14px; overflow-wrap: anywhere; }
+.couple-role-page .home-card-value b { font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+.couple-role-page .home-card-note { color: #6d726b; font-size: 13.5px; line-height: 1.4; }
+.couple-role-page .home-card-action { width: 100%; margin-top: auto; display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; font-weight: 600; }
+.couple-role-page .home-card-action::after { content: '›'; font-size: 20px; line-height: 1; }
+.couple-role-page .home-card-photo { background: linear-gradient(100deg, rgba(47, 79, 66, .94), rgba(47, 79, 66, .5)), url('/images/fotos/fechamento.webp') center / cover; color: #fff; }
+.couple-role-page .home-card-photo .home-card-note { color: #fff; }
+
+.couple-role-page.couple-tab-home .role-main > .role-intro { display: none; }
+
+.couple-role-page.couple-role-page .role-main > .couple-panel-tabs > button svg { display: block; width: 20px; height: 20px; flex: none; }
+
+@media (min-width: 701px) {
+  .couple-role-page.couple-role-page .role-main > .couple-panel-tabs { position: static; grid-column: 1 / -1; width: 100%; height: auto; max-height: none; margin: 8px 0 20px; padding: 6px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; overflow: visible; transform: none; visibility: visible; opacity: 1; pointer-events: auto; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 1px 2px rgba(38, 59, 49, .08); }
+  .couple-role-page.couple-role-page .role-main > .couple-panel-tabs > button { width: auto; min-height: 48px; margin: 0; padding: 0 14px; display: inline-flex; flex-direction: row; align-items: center; gap: 8px; border: 0; border-radius: 12px; background: transparent; box-shadow: none; color: #6d726b; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .couple-role-page.couple-role-page .role-main > .couple-panel-tabs > button.selected { background: #e4efe9; color: #2f4f42; }
+  .couple-role-page .role-main > .couple-panel-tabs > :is(.couple-mobile-nav-heading, .couple-nav-guide),
+  .couple-role-page .role-main > .couple-mobile-menu-toggle { display: none; }
+  .couple-role-page.couple-role-page .couple-panel-content :is(.role-card, .dash-card, .customize-card, .customizer-wedding-data, .customize-preview) { border: 0; border-radius: 20px; background: #fff; box-shadow: 0 1px 2px rgba(38, 59, 49, .08); }
+  .couple-role-page.couple-role-page .couple-panel-content :is(.button-primary, .button-outline):not(.public-wedding-page *, .guest-invitation-cover *) { border-radius: 999px; }
+  .couple-role-page.couple-role-page .couple-panel-content .button-primary:not(.public-wedding-page *, .guest-invitation-cover *) { border-color: #3f6455; background: #3f6455; color: #fff; }
+  .couple-role-page.couple-role-page .couple-panel-content :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea):not(.public-wedding-page *) { border-radius: 12px; }
+}
+
+.couple-role-page .editor-categories { display: flex; gap: 8px; padding: 2px 0 6px; overflow-x: auto; scroll-snap-type: x proximity; }
+.couple-role-page .editor-categories > button { flex: 0 0 auto; min-width: 92px; min-height: 66px; padding: 8px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid #e3ded3; border-radius: 14px; background: #fff; color: #263b31; font: 600 12.5px 'DM Sans', system-ui, sans-serif; cursor: pointer; scroll-snap-align: start; }
+.couple-role-page .editor-categories > button[aria-selected="true"] { border-color: #3f6455; background: #e4efe9; }
+.couple-role-page .editor-category { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.couple-role-page .editor-category[hidden] { display: none; }
+.couple-role-page .customize-controls { min-width: 0; }
+.couple-role-page .customize-controls > .customizer-wedding-data { order: -4; }
+.couple-role-page .customize-controls > .editor-categories { order: -3; }
+.couple-role-page .customize-controls > .site-editor-actions { order: -2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.couple-role-page .customize-controls > .site-editor-actions > button { width: 100%; min-width: 0; margin: 0; justify-content: center; }
+.couple-role-page .customize-controls[data-category="share"] > .customizer-step-card { display: none; }
+.couple-role-page .customize-controls .customizer-step-card > .card-heading { display: none; }
+.couple-role-page.couple-role-page .customize-controls :is(.customizer-content-group, .customizer-extra-fields) label.font-pair-label { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; justify-items: stretch; margin: 0; }
+.couple-role-page.couple-role-page .customize-controls :is(.customizer-content-group, .customizer-extra-fields) :is(textarea, input:not([type="checkbox"], [type="radio"]), select) { width: 100%; max-width: none; font-weight: 400; }
+.couple-role-page.couple-role-page .customize-controls :is(.customizer-content-group, .customizer-extra-fields) textarea { min-height: 120px; line-height: 1.5; resize: vertical; }
+.couple-role-page .customize-controls .editor-category > .customizer-content-group:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+@media (min-width: 701px) { .couple-role-page .editor-categories { flex-wrap: wrap; overflow: visible; } .couple-role-page .editor-categories > button { flex: 1 0 104px; } }
+.couple-role-page .editor-share-empty { margin: 0; padding: 16px; border-radius: 16px; background: #fff; }
+
+@media (max-width: 700px) {
+  .couple-role-page .home-dashboard { gap: 10px; }
+  .couple-role-page .home-hero { min-height: 200px; padding: 14px; gap: 8px; border-radius: 16px; }
+  .couple-role-page .home-countdown dd { font-size: 20px; }
+  .couple-role-page .home-share { gap: 6px; }
+  .couple-role-page .home-share :is(a, button) { padding: 0 12px; font-size: 12.5px; }
+  .couple-role-page .home-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .couple-role-page .home-card { min-height: 128px; padding: 12px; gap: 5px; border-radius: 16px; }
+  .couple-role-page .home-card > strong { font-size: 14.5px; }
+  .couple-role-page .home-card-value b { font-size: 22px; }
+  .couple-role-page .home-card-note { font-size: 12.5px; }
+  .couple-role-page .editor-categories > button { min-width: 80px; min-height: 60px; padding: 6px 8px; font-size: 12px; }
+  .couple-role-page .editor-category { gap: 10px; padding: 12px; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(38, 59, 49, .08); }
+  .couple-role-page .editor-category > :is(.customizer-photo-library, .customizer-content-group, .published-invite-share) { margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .couple-role-page .editor-category .customizer-content-heading > span { display: none; }
+  .couple-role-page .editor-category > details.customizer-extra-fields { box-shadow: none; }
+}
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  .couple-role-page .gift-list-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .couple-role-page .gift-list-overview > * { min-width: 0; }
+  .couple-role-page .gift-list-overview > label { grid-template-columns: minmax(0, 1fr); }
+  .couple-role-page .gift-list-overview :is(input, select) { width: 100%; min-width: 0; }
+}
+
+.couple-role-page .gift-pix-field { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.couple-role-page .gift-pix-field input { width: 100%; min-width: 0; }
+.couple-role-page .gift-summary { min-width: 0; }
+
+@media (max-width: 700px) {
+  .couple-role-page .editor-categories { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible; padding: 0; }
+  .couple-role-page .editor-categories > button { width: 100%; min-width: 0; padding: 6px 2px; font-size: 11.5px; line-height: 1.2; text-align: center; }
+}
+
+@media (max-width: 700px) {
+  .couple-role-page.couple-tab-site .panel-hero { display: none; }
+  .couple-role-page .customize-controls > .customizer-step-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .couple-role-page .customize-controls[data-category="share"] > .customizer-step-card { display: none; }
+  .couple-role-page.couple-role-page .customize-controls .customizer-content-heading strong { font-family: 'DM Sans', system-ui, sans-serif; font-size: 15px; font-weight: 700; color: #263b31; }
+  .couple-role-page .customize-controls .editor-category > .customizer-content-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}

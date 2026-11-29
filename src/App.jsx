@@ -8,9 +8,11 @@ import './redesign-panel.css'
 import './redesign-invite.css'
 import './gift-checkout.css'
 import './mobile-visual.css'
+import './panel-layout.css'
+import HomeDashboard from './HomeDashboard.jsx'
 import { PRODUCT_DOMAIN, PRODUCT_NAME } from './product-config.js'
 import { weddingSiteUrl, weddingSlug } from './wedding-host.js'
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import QRCode from 'qrcode'
 import { SITE_MEDIA_LIMITS } from './site-media-config.js'
@@ -71,8 +73,7 @@ import {
   UserRound,
   Video,
   Wallet,
-  X,
-} from 'lucide-react'
+  X, LayoutGrid, Palette, Crop, Type, FileText, ListOrdered, SlidersHorizontal, Share2 } from 'lucide-react'
 
 const THEMES = [
   { id: 'garden', name: 'Jardim', note: 'Natural e acolhedor', colors: ['#405447', '#e4b98c', '#f4f0e8'] },
@@ -1735,7 +1736,7 @@ function CouplePanel({ notify, confirmAction }) {
   const [publishedSiteConfig, setPublishedSiteConfig] = useState(null)
   const [sitePublishedAt, setSitePublishedAt] = useState(null)
   const [siteConfigLoading, setSiteConfigLoading] = useState(false)
-  const [tab, setTab] = useState(() => window.location.hash === '#equipe' ? 'team' : 'site')
+  const [tab, setTab] = useState(() => window.location.hash === '#equipe' ? 'team' : 'home')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [onboardingOpen, setOnboardingOpen] = useState(false)
   const [onboardingStep, setOnboardingStep] = useState(0)
@@ -1811,7 +1812,7 @@ function CouplePanel({ notify, confirmAction }) {
     setWeddings(accessible)
     if (!weddingId || !accessible.some((item) => item.id === weddingId)) {
       setWeddingId(accessible[0].id)
-      setTab('site')
+      setTab('home')
     }
     setStage('ready')
   }
@@ -2725,6 +2726,26 @@ function CouplePanel({ notify, confirmAction }) {
     }
   }, [mobileNavOpen])
 
+  function homeCards() {
+    const events = { id: 'events', title: 'Eventos', value: activeEvents.length, unit: activeEvents.length === 1 ? 'ativo' : 'ativos', note: 'Datas, locais e programação', action: 'Ver eventos' }
+    const site = { id: 'site', title: 'Convite', note: 'Fotos, temas, textos e seções', action: 'Personalizar' }
+    if (isEditor) return [site, events]
+    const statuses = guests.map(guestRsvpStatus)
+    const confirmed = statuses.filter((status) => /confirmad/i.test(status)).length
+    const unanswered = statuses.filter((status) => status.startsWith('Sem resposta')).length
+    const activeGifts = gifts.filter((gift) => gift.status === 'active').length
+    const open = expenses.filter((item) => item.status !== 'archived').reduce((sum, item) => sum + Math.max(0, (item.total_amount_cents || 0) - (item.paid_amount_cents || 0)), 0)
+    const staff = members.filter((member) => ['event_staff', 'checkin_staff'].includes(member.role)).length
+    return [
+      { id: 'guests', title: 'Convidados', value: confirmed, unit: confirmed === 1 ? 'confirmado' : 'confirmados', note: `${pluralize(guests.length, 'convite', 'convites')} · ${unanswered} sem resposta`, action: 'Ver lista' },
+      { id: 'gifts', title: 'Presentes', value: activeGifts, unit: 'na lista', note: siteConfig.pix?.enabled && siteConfig.pix.key?.trim() ? 'Pix configurado' : 'Pix ainda não configurado', action: 'Ver presentes' },
+      events,
+      ...(isReader ? [] : [{ id: 'expenses', title: 'Despesas', value: formatBrlCents(open), unit: '', note: 'falta pagar', action: 'Ver despesas' }]),
+      { id: 'team', title: 'Equipe', value: staff, unit: staff === 1 ? 'pessoa' : 'pessoas', note: 'Cerimonial e entrada', action: 'Ver equipe' },
+      { id: 'memories', title: 'Álbum', note: 'Fotos enviadas pelos convidados.', action: 'Abrir álbum' },
+    ]
+  }
+
   const onboardingSteps = [
     { tab: 'site', title: 'Personalizem o convite', description: 'Escolham tema, paleta e seções. A prévia acompanha as alterações e o rascunho pode ser salvo antes de publicar.' },
     { tab: 'events', title: 'Organizem os eventos', description: 'Cadastrem cerimônia, recepção e outros momentos, com data, horário e local.' },
@@ -2771,18 +2792,18 @@ function CouplePanel({ notify, confirmAction }) {
 
   if (isReader) return <PublishedOnlyDashboard account={account} wedding={wedding} config={siteConfig} events={activeEvents} publishedAt={sitePublishedAt} onLogout={async () => { await fetch('/api/auth/logout', { method: 'POST' }); window.location.assign('/') }} />
 
-  return <div className={`role-page couple-role-page${rsvpPrintActive ? ' couple-print-rsvps' : ''}`}><header className="role-header"><a className="role-brand" href="/" aria-label={PRODUCT_NAME}><BrandMark /><strong>{PRODUCT_NAME} | Painel dos noivos</strong></a><div className="couple-header-actions"><span className="role-preview">{account?.email}</span><a className="button-outline couple-header-help" href="/ajuda">Ajuda</a>{!isEditor && <button className="button-outline" type="button" onClick={() => { setOnboardingStep(0); setOnboardingOpen(true); selectPanelTab('site') }}>Tour do painel</button>}<button className="button-outline" onClick={() => selectPanelTab('site')}>Editar site</button>{sitePublishedAt && wedding?.slug && <a className="button-outline" href={`/casamento/${encodeURIComponent(wedding.slug)}`} target="_blank" rel="noreferrer">Ver convite publicado</a>}<button className="button-outline" onClick={async () => { await fetch('/api/auth/logout', { method: 'POST' }); window.location.assign('/') }}>Sair</button></div></header><main className={`role-main${tab === 'site' ? ' couple-customizing' : ''}`}><div className="role-intro"><span className="role-icon"><Settings2 size={19} /></span><span className="eyebrow">{isEditor ? 'EDITOR DO CASAMENTO' : 'ÁREA DOS NOIVOS'}</span><h1>{wedding ? `${wedding.partner_one_name} & ${wedding.partner_two_name}` : 'Seu casamento'}</h1><p>{isEditor ? 'Você pode alterar o site e os eventos deste casamento.' : 'Convidados e respostas ficam limitados ao casamento autorizado nesta sessão.'}</p></div>
-    {weddings.length > 1 && <label className="staff-event-select">Casamento<select value={weddingId} onChange={(event) => { setWeddingId(event.target.value); setTab('site') }}>{weddings.map((item) => <option key={item.id} value={item.id}>{item.partner_one_name} & {item.partner_two_name}</option>)}</select></label>}
+  return <div className={`role-page couple-role-page couple-tab-${tab}${rsvpPrintActive ? ' couple-print-rsvps' : ''}`}><header className="role-header"><a className="role-brand" href="/" aria-label={PRODUCT_NAME}><BrandMark /><strong>{PRODUCT_NAME} | Painel dos noivos</strong></a><div className="couple-header-actions"><span className="role-preview">{account?.email}</span><a className="button-outline couple-header-help" href="/ajuda">Ajuda</a>{!isEditor && <button className="button-outline" type="button" onClick={() => { setOnboardingStep(0); setOnboardingOpen(true); selectPanelTab('site') }}>Tour do painel</button>}<button className="button-outline" onClick={() => selectPanelTab('site')}>Editar site</button>{sitePublishedAt && wedding?.slug && <a className="button-outline" href={`/casamento/${encodeURIComponent(wedding.slug)}`} target="_blank" rel="noreferrer">Ver convite publicado</a>}<button className="button-outline" onClick={async () => { await fetch('/api/auth/logout', { method: 'POST' }); window.location.assign('/') }}>Sair</button></div></header><main className={`role-main${tab === 'site' ? ' couple-customizing' : ''}`}><div className="role-intro"><span className="role-icon"><Settings2 size={19} /></span><span className="eyebrow">{isEditor ? 'EDITOR DO CASAMENTO' : 'ÁREA DOS NOIVOS'}</span><h1>{wedding ? `${wedding.partner_one_name} & ${wedding.partner_two_name}` : 'Seu casamento'}</h1><p>{isEditor ? 'Você pode alterar o site e os eventos deste casamento.' : 'Convidados e respostas ficam limitados ao casamento autorizado nesta sessão.'}</p></div>
+    {weddings.length > 1 && <label className="staff-event-select">Casamento<select value={weddingId} onChange={(event) => { setWeddingId(event.target.value); setTab('home') }}>{weddings.map((item) => <option key={item.id} value={item.id}>{item.partner_one_name} & {item.partner_two_name}</option>)}</select></label>}
     {error && <p className="admin-form-error" role="alert">{error}</p>}
      {dataLoadError && dataReady && <p className="admin-form-error" role="alert">{dataLoadError} <button type="button" className="button-outline" onClick={() => loadWeddingData(weddingId).catch(() => {})}>Tentar carregar novamente</button></p>}
      {!dataReady && <section className="role-card" role={dataLoadError ? 'alert' : 'status'}><p>{dataLoadError || 'Carregando os dados deste casamento…'}</p>{dataLoadError && <button type="button" className="button-outline" onClick={() => loadWeddingData(weddingId).catch(() => {})}>Tentar novamente</button>}</section>}
     {dataReady && <>
-     {!isEditor && <div className="role-stat-grid couple-dashboard-shortcuts"><button type="button" className="role-stat role-stat-action" onClick={() => selectPanelTab('guests')} aria-label={`Abrir convidados: ${pluralize(guests.length, 'convite', 'convites')}, ${pluralize(totalPeople, 'pessoa', 'pessoas')}`}><span>Convidados</span><strong>{guests.length}</strong><small>{pluralize(guests.length, 'convite', 'convites')} · {pluralize(totalPeople, 'pessoa', 'pessoas')}</small><ArrowRight size={18} aria-hidden="true" /></button><button type="button" className="role-stat role-stat-action" onClick={() => selectPanelTab('events')} aria-label={`Abrir eventos: ${pluralize(activeEvents.length, 'ativo', 'ativos')}`}><span>Eventos</span><strong>{activeEvents.length}</strong><small>Datas, locais e programação</small><ArrowRight size={18} aria-hidden="true" /></button></div>}
     <button ref={mobileNavToggleRef} type="button" className="couple-mobile-menu-toggle" aria-expanded={mobileNavOpen} aria-controls="couple-panel-tabs" onClick={() => setMobileNavOpen(true)}><Menu size={19} />Navegação do casamento</button>
     {mobileNavOpen && <button type="button" className="couple-mobile-nav-backdrop" aria-label="Fechar navegação" onClick={closeMobileNav} />}
     <nav id="couple-panel-tabs" ref={mobileNavRef} className={`couple-panel-tabs${mobileNavOpen ? ' mobile-open' : ''}`} aria-label="Áreas do casamento">
       <div className="couple-mobile-nav-heading"><strong>Áreas do casamento</strong><button type="button" aria-label="Fechar menu" onClick={closeMobileNav}><X size={20} /></button></div>
       <div className="couple-nav-guide"><strong>Organize por etapa</strong><span>Escolha uma área para continuar. Seus dados ficam salvos no casamento.</span></div>
+      <button className={tab === 'home' ? 'selected' : ''} aria-current={tab === 'home' ? 'page' : undefined} onClick={() => selectPanelTab('home')}><LayoutGrid size={18} /><span>Início</span></button>
       <button className={tab === 'site' ? 'selected' : ''} aria-current={tab === 'site' ? 'page' : undefined} onClick={() => selectPanelTab('site')}><Paintbrush size={18} /><span>Personalizar</span></button>
 
       {(isEditor || !isReader) && <button className={tab === 'events' ? 'selected' : ''} aria-current={tab === 'events' ? 'page' : undefined} onClick={() => selectPanelTab('events')}><CalendarDays size={18} /><span>Eventos</span></button>}
@@ -2837,6 +2858,7 @@ function CouplePanel({ notify, confirmAction }) {
     </EditorGroup>}
     {tab === 'memories' && <GuestPhotoAlbum weddingId={weddingId} notify={notify} confirmAction={confirmAction} />}
     {tab === 'expenses' && !isReader && !isEditor && <WeddingExpenseManager weddingId={weddingId} expenses={expenses} onReload={() => refreshAfterConfirmedMutation(weddingId)} />}
+    {tab === 'home' && <HomeDashboard key={weddingId} wedding={weddings.find((item) => item.id === weddingId)} publishedAt={sitePublishedAt} coverPhotoId={siteConfig.coverPhotoId} notify={notify} onOpen={selectPanelTab} onEditSite={() => selectPanelTab('site')} cards={homeCards()} />}
     {tab === 'site' && <CoupleSiteEditor key={weddingId} wedding={wedding} events={activeEvents} gifts={gifts} config={siteConfig} savedConfig={savedSiteConfig} publishedConfig={publishedSiteConfig} publishedAt={sitePublishedAt} setConfig={setSiteConfig} onSave={saveSiteDraft} onPublish={publishSite} saving={siteConfigLoading} confirmAction={confirmAction} notify={notify} />}
    </div>
      </>}</main>{onboardingOpen && <div className="couple-tour-backdrop"><section className="couple-tour-dialog" role="dialog" aria-modal="true" aria-labelledby="couple-tour-title"><span className="eyebrow">PASSO {onboardingStep + 1} DE {onboardingSteps.length}</span><h2 id="couple-tour-title">{onboardingSteps[onboardingStep].title}</h2><p>{onboardingSteps[onboardingStep].description}</p><div className="couple-tour-actions">{onboardingStep > 0 && <button className="button-outline" type="button" onClick={() => { const previous = onboardingStep - 1; setOnboardingStep(previous); selectPanelTab(onboardingSteps[previous].tab) }}>Voltar</button>}<button className="button-outline" type="button" onClick={finishOnboarding}>Pular tour</button><button className="button-primary" type="button" onClick={() => { if (onboardingStep === onboardingSteps.length - 1) { finishOnboarding(); return } const next = onboardingStep + 1; setOnboardingStep(next); selectPanelTab(onboardingSteps[next].tab) }}>{onboardingStep === onboardingSteps.length - 1 ? 'Concluir' : 'Próximo'}</button></div></section></div>}<footer className="role-footer"><span>Área dos noivos</span></footer></div>
@@ -3124,8 +3146,14 @@ function useIsPhone() {
   return phone
 }
 
-function EditorGroup({ title, defaultOpen = false, children }) {
+const EditorCategory = createContext(null)
+
+const EDITOR_CATEGORIES = [['photos', 'Fotos', Camera], ['theme', 'Temas e cores', Palette], ['cover', 'Capa', Crop], ['fonts', 'Letras', Type], ['text', 'Textos', FileText], ['sections', 'Seções', ListOrdered], ['extras', 'Detalhes', SlidersHorizontal], ['share', 'Compartilhar', Share2]]
+
+function EditorGroup({ id, title, defaultOpen = false, children }) {
+  const category = useContext(EditorCategory)
   const phone = useIsPhone()
+  if (category !== null && id) return <div className="editor-category" role="group" aria-label={title} hidden={category !== id}>{children}</div>
   if (!phone) return children
   return <details className="editor-group" open={defaultOpen || undefined}><summary>{title}</summary><div className="editor-group-body">{children}</div></details>
 }
@@ -3157,6 +3185,11 @@ function CoupleSiteEditor({ wedding, events = [], gifts = [], config, savedConfi
   const [device, setDevice] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches ? 'mobile' : 'desktop')
   const [previewPage, setPreviewPage] = useState('invitation')
   const [step, setStep] = useState('visual')
+  const [category, setCategory] = useState('photos')
+  const selectCategory = (next) => {
+    setCategory(next)
+    if (next !== 'share') setStep(['text', 'sections', 'extras'].includes(next) ? 'content' : 'visual')
+  }
   const [previewExpanded, setPreviewExpanded] = useState(false)
   useEffect(() => {
     if (!previewExpanded) return undefined
@@ -3632,7 +3665,7 @@ function CoupleSiteEditor({ wedding, events = [], gifts = [], config, savedConfi
   )
 
   return <div className="customize-layout simplified-customizer">
-    <div className="customize-controls">
+    <EditorCategory.Provider value={category}><div className="customize-controls" data-category={category}>
       <details className="customizer-wedding-data" open={!partnerOneName.trim() || !partnerTwoName.trim()}>
         <summary><strong>Dados do casamento</strong><span>{partnerOneName.trim() || 'Nome'} &amp; {partnerTwoName.trim() || 'Nome'}{eventDate ? ` · ${new Date(`${eventDate}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}{eventTime ? ` · ${eventTime}` : ''}</span></summary>
         <div className="customizer-wedding-data-fields">
@@ -3643,37 +3676,36 @@ function CoupleSiteEditor({ wedding, events = [], gifts = [], config, savedConfi
         </div>
         <small>São os mesmos dados do cadastro e se atualizam no convite. Local e horários de cada cerimônia ficam na aba Eventos.</small>
       </details>
-      <div className="customizer-wizard-nav" role="tablist" aria-label="Etapas para personalizar o convite">
-        <button type="button" role="tab" aria-selected={step === 'visual'} className={step === 'visual' ? 'active' : ''} onClick={() => setStep('visual')}><span>1</span> Aparência</button>
-        <button type="button" role="tab" aria-selected={step === 'content'} className={step === 'content' ? 'active' : ''} onClick={() => setStep('content')}><span>2</span> Recado e detalhes</button>
+      <div className="editor-categories" role="tablist" aria-label="O que personalizar">
+        {EDITOR_CATEGORIES.map(([id, label, Icon]) => <button type="button" role="tab" key={id} aria-selected={category === id} onClick={() => selectCategory(id)}><Icon size={20} aria-hidden="true" /> {label}</button>)}
       </div>
       {step === 'visual' ? <section className="dash-card customize-card customizer-step-card">
         <div className="card-heading"><div><span className="eyebrow">PASSO UM</span><h3>Comecem pela foto</h3></div></div>
-        <EditorGroup title="Fotos do casal" defaultOpen>
+        <EditorGroup id="photos" title="Fotos do casal" defaultOpen>
         <SitePhotoLibrary images={customizerImages} totalImages={uploadedImages.length} mediaUrls={mediaUrls} mediaLoadErrors={mediaLoadErrors} coverPhotoId={config.coverPhotoId} coverGallery={config.coverGallery || []} siteGallery={siteGallery} siteCarouselPhotos={siteCarouselPhotos} siteCarouselEnabled={config.siteCarouselEnabled || false} siteCarouselAutoplay={config.siteCarouselAutoplay || false} coverCarouselEnabled={config.coverCarouselEnabled || false} mediaBusy={mediaBusy} mediaUploadProgress={mediaUploadProgress} mediaError={mediaError} failedPhotoUpload={failedPhotoUpload} onRetryUpload={retryPhotoUpload} remaining={remainingPhotoSlots} coverInput={photoInput} onUpload={handlePhotoUpload} onCoverSelect={selectCoverPhoto} onCarouselToggle={toggleCoverCarousel} onCarouselPhotoToggle={toggleCarouselPhoto} onSitePhotoToggle={toggleSitePhoto} onSiteCarouselToggle={toggleSiteCarousel} onSiteCarouselPhotoToggle={toggleSiteCarouselPhoto} onReorderSiteCarousel={reorderSiteCarouselPhoto} onSiteCarouselAutoplayToggle={(enabled) => update({ siteCarouselAutoplay: enabled && siteCarouselPhotos.length > 1 })} onImageError={(id) => setMediaLoadErrors((current) => [...new Set([...current, id])])} onDelete={deleteSiteMedia} />
-        </EditorGroup><EditorGroup title="Tema e cores">
+        </EditorGroup><EditorGroup id="theme" title="Tema e cores">
         <p>O tema define as cores e as letras. A prévia acompanha cada escolha.</p>
         <ThemePicker theme={theme.id} setTheme={selectTheme} compact limit={4} partnerOneName={wedding.partner_one_name || 'Seus nomes'} partnerTwoName={wedding.partner_two_name || 'seu par'} />
         <div className="palette-picker"><div className="palette-heading"><strong>Paleta</strong><small>{paletteNames[config.paletteIndex] || paletteNames[0]}</small></div><div className="palette-swatches">{palettes.map((colors, index) => <button type="button" className={config.paletteIndex === index ? 'active' : ''} key={index} onClick={() => update({ paletteIndex: index })} aria-label={`Paleta ${paletteNames[index]}`} aria-pressed={config.paletteIndex === index}>{colors.map((color) => <i key={color} style={{ backgroundColor: color }} />)}</button>)}</div>{photoAccentSuggestions.length > 0 && <div className="photo-palette-suggestions"><strong>Paletas inspiradas na foto de capa</strong><div>{photoAccentSuggestions.map((color, index) => { const suggestedPalette = getThemePalettes(theme, color)[config.paletteIndex] || selectedPalette; return <button type="button" key={color} onClick={() => update({ customAccent: color })} aria-label={`Usar paleta inspirada na foto ${index + 1}`} aria-pressed={config.customAccent === color} title={`Paleta sugerida ${index + 1}`}><span aria-hidden="true">{suggestedPalette.map((tokenColor) => <i key={tokenColor} style={{ backgroundColor: tokenColor }} />)}</span></button> })}</div><small>Extraídas neste dispositivo. A cor de destaque é ajustada para manter o contraste.</small></div>}<SiteAccentPicker value={config.customAccent} appliedValue={selectedPalette[1]} onChange={(customAccent) => update({ customAccent })} /></div>
-        </EditorGroup><EditorGroup title="Capa e vídeo">
+        </EditorGroup><EditorGroup id="cover" title="Capa e vídeo">
         <div className="customizer-upload-panel customizer-video-panel"><div><strong>Vídeo de abertura <span>Opcional</span></strong><p>Vídeo MP4 curto, sem som automático, com uma foto de reserva para conexões lentas.</p></div><input ref={videoInput} type="file" accept="video/mp4" hidden onChange={(event) => { uploadSiteMedia(event.target.files?.[0], 'video'); event.target.value = '' }} /><button type="button" className="button-outline" onClick={() => videoInput.current?.click()} disabled={mediaBusy || siteMedia.some((item) => item.mediaType === 'video')}><Video size={16} /> {config.coverVideoId ? 'Vídeo adicionado' : 'Escolher vídeo MP4'}</button></div>
         <div className="customizer-layout-options" role="group" aria-label="Composição da capa"><span>Composição da capa</span><div>{coverLayouts.map((layout) => <button type="button" key={layout.id} className={`customizer-layout-choice ${coverComposition === layout.id ? 'active' : ''}`} onClick={() => update({ coverComposition: layout.id })} aria-pressed={coverComposition === layout.id}><span className={`customizer-layout-thumb layout-thumb-${layout.id}`} aria-hidden="true"><i /><b /><em /></span><span>{layout.label}</span>{coverComposition === layout.id && <Check size={18} aria-hidden="true" />}</button>)}</div></div>
         <CoverFramingPicker config={config} onChange={(patch) => update(patch)} />
         <div className="cover-tuning-controls"><ChoiceButtons glyph="align" label="Alinhamento do texto" value={config.coverTextAlign || 'left'} options={[['left', 'Esquerda'], ['center', 'Centro'], ['right', 'Direita']]} onChange={(coverTextAlign) => update({ coverTextAlign })} /><ChoiceButtons glyph="position" label="Posição do texto na capa" value={config.coverTextPosition || 'center'} options={[['top', 'Acima'], ['center', 'Meio'], ['bottom', 'Abaixo']]} onChange={(coverTextPosition) => update({ coverTextPosition })} />{resolveCoverFraming(config).fit === 'cover' && <FocalPicker label="Enquadramento da foto no computador" value={coverImagePositionDesktop} onChange={(position) => update({ coverImagePosition: position, coverImagePositionDesktop: position })} />}{resolveCoverFraming(config).fit === 'cover' && <FocalPicker label="Enquadramento da foto no celular" value={coverImagePositionMobile} onChange={(position) => update({ coverImagePositionMobile: position })} />}<label className="font-pair-label cover-overlay-control">Sobreposição escura <span>{config.coverOverlayOpacity ?? 45}%</span><input type="range" min="10" max="75" step="5" value={config.coverOverlayOpacity ?? 45} onChange={(event) => update({ coverOverlayOpacity: Number(event.target.value) })} /><small>Ajuda a manter o texto legível sobre a fotografia.</small></label></div>
-        </EditorGroup><EditorGroup title="Letras">
+        </EditorGroup><EditorGroup id="fonts" title="Letras">
         <FontStylePicker config={config} onChange={(patch) => update(patch)} />
       </EditorGroup>
       </section> : <section className="dash-card customize-card customizer-step-card">
         <div className="card-heading"><div><span className="eyebrow">PASSO DOIS</span><h3>Textos do convite</h3></div></div>
-        <EditorGroup title="Mensagem do convite" defaultOpen>
+        <EditorGroup id="text" title="Mensagem do convite" defaultOpen>
         <div className="customizer-content-group"><div className="customizer-content-heading"><span>01</span><div><strong>Mensagem do convite</strong><small>Escrevam um recado breve para os convidados.</small></div></div><label className="font-pair-label">Mensagem para os convidados<textarea rows="3" maxLength="300" value={coverMessage} onChange={(event) => updateCoverMessage(event.target.value)} placeholder="Ex.: Vai ser uma alegria celebrar com você." /><small>{coverMessage.length}/300 caracteres</small></label></div>
-        </EditorGroup><EditorGroup title="Nossa história">
+        </EditorGroup><EditorGroup id="text" title="Nossa história">
         <div className="customizer-content-group"><div className="customizer-content-heading"><span>02</span><div><strong>Nossa história</strong><small>Uma lembrança curta sobre vocês.</small></div></div><label className="customizer-story-toggle"><input type="checkbox" checked={storyEnabled} onChange={toggleStory} /><span><strong>Mostrar nossa história no convite</strong><small>Opcional. Um parágrafo já é suficiente.</small></span></label>{storyEnabled && <label className="font-pair-label">Como tudo começou<textarea rows="3" maxLength="1200" value={storyMessage} onChange={(event) => updateStory(event.target.value)} placeholder="Contem em poucas linhas como se conheceram." /><small>{storyMessage.length}/1200 caracteres</small></label>}</div>
-        </EditorGroup><EditorGroup title="Linha do tempo">
+        </EditorGroup><EditorGroup id="text" title="Linha do tempo">
         <div className="customizer-content-group"><div className="customizer-content-heading"><span>03</span><div><strong>Linha do tempo</strong><small>Adicionem até seis marcos reais da história de vocês.</small></div></div><label className="customizer-story-toggle"><input type="checkbox" checked={timelineEnabled} onChange={(event) => toggleSection('Linha do tempo', event.target.checked)} /><span><strong>Mostrar a linha do tempo</strong><small>Ela só aparece no convite quando houver marcos com título.</small></span></label>{timelineEnabled && <div className="customizer-timeline-editor">{timelineItems.map((item, index) => <fieldset key={item.id}><legend>Marco {index + 1}</legend><label className="font-pair-label">Título<input maxLength="100" value={item.title} onChange={(event) => updateTimelineItem(item.id, { title: event.target.value })} placeholder="Ex.: Onde nos conhecemos" /></label><label className="font-pair-label">Data, opcional<input type="date" value={item.date || ''} onChange={(event) => updateTimelineItem(item.id, { date: event.target.value })} /></label><label className="font-pair-label">Descrição<textarea rows="2" maxLength="1200" value={item.description || ''} onChange={(event) => updateTimelineItem(item.id, { description: event.target.value })} placeholder="Escrevam com as próprias palavras." /></label><label className="font-pair-label">Fotografia, opcional<select value={item.photoId || ''} onChange={(event) => updateTimelineItem(item.id, { photoId: event.target.value || null })}><option value="">Sem fotografia</option>{uploadedImages.map((image, imageIndex) => <option key={image.id} value={image.id}>Foto {imageIndex + 1}</option>)}</select></label><button type="button" className="button-outline" onClick={() => removeTimelineItem(item.id)}>Remover marco</button></fieldset>)}<button type="button" className="button-outline" disabled={timelineItems.length >= 6} onClick={addTimelineItem}>Adicionar marco {timelineItems.length}/6</button></div>}</div>
-        </EditorGroup><EditorGroup title="Contagem regressiva">
+        </EditorGroup><EditorGroup id="text" title="Contagem regressiva">
         <div className="customizer-content-group"><div className="customizer-content-heading"><span>04</span><div><strong>Contagem regressiva</strong><small>Usa a data, o horário e o fuso do casamento.</small></div></div><label className="customizer-story-toggle"><input type="checkbox" checked={countdownEnabled} onChange={(event) => toggleSection('Contagem regressiva', event.target.checked)} /><span><strong>Mostrar a contagem regressiva</strong><small>Quando o horário chegar, ela muda para “Hoje é o grande dia!”.</small></span></label></div>
-        </EditorGroup><EditorGroup title="Seções do site">
+        </EditorGroup><EditorGroup id="sections" title="Seções do site">
         <div className="customizer-content-group">
           <div className="customizer-content-heading"><span>05</span><div><strong>O que aparece no site</strong><small>Ativem só as seções que tiverem conteúdo para compartilhar.</small></div></div>
           <div className="customizer-section-toggles">
@@ -3771,17 +3803,17 @@ function CoupleSiteEditor({ wedding, events = [], gifts = [], config, savedConfi
             ))}
           </ol>
         </div>
-        </EditorGroup>
+        </EditorGroup><EditorGroup id="extras" title="Mais detalhes">
         <details className="customizer-extra-fields"><summary>Mais fotos no convite, opcional</summary><div><label className="customizer-story-toggle"><input type="checkbox" checked={config.coverCarouselEnabled || false} onChange={(event) => update({ coverCarouselEnabled: event.target.checked, ...(event.target.checked && config.coverPhotoId ? { coverGallery: [...new Set([config.coverPhotoId, ...(config.coverGallery || [])])] } : {}) })} /><span><strong>Alternar a foto de abertura</strong><small>Escolham as fotos na etapa Aparência. Sem esta opção, o convite mantém uma foto fixa.</small></span></label>{config.coverCarouselEnabled && !config.coverGallery?.length && <p className="customizer-step-note">Na etapa Aparência, marquem quais fotos entram no carrossel.</p>}</div></details>
         <details className="customizer-extra-fields"><summary>Informações adicionais, se forem importantes</summary><div><label className="font-pair-label">Cardápio<textarea rows="2" maxLength="1200" value={config.weddingDetails?.menu || ''} onChange={(event) => update({ weddingDetails: { ...config.weddingDetails, menu: event.target.value } })} placeholder="Uma observação breve para os convidados." /></label><label className="font-pair-label">Traje sugerido<input maxLength="250" value={config.weddingDetails?.dressCode || ''} onChange={(event) => update({ weddingDetails: { ...config.weddingDetails, dressCode: event.target.value } })} placeholder="Ex.: esporte fino" /></label><label className="font-pair-label">Orientações aos convidados<textarea rows="3" maxLength="1200" value={config.weddingDetails?.schedule || ''} onChange={(event) => update({ weddingDetails: { ...config.weddingDetails, schedule: event.target.value } })} placeholder="Informações úteis sobre chegada, estacionamento ou acessibilidade." /></label></div></details>
         <details className="customizer-extra-fields"><summary>Fotos espontâneas dos convidados</summary><GuestCameraSettings settings={config.guestCamera} onChange={(guestCamera) => update({ guestCamera })} /></details>
-        <p className="customizer-step-note">Data, local e horários são organizados na aba Eventos. Não precisam ser preenchidos de novo aqui.</p>
+        <p className="customizer-step-note">Data, local e horários são organizados na aba Eventos. Não precisam ser preenchidos de novo aqui.</p></EditorGroup>
       </section>}
-      <EditorGroup title="Compartilhar convite">
-      <PublishedInviteShare wedding={wedding} profile={profile} config={config} update={update} publishedAt={publishedAt} notify={notify} /></EditorGroup>
+      <EditorGroup id="share" title="Compartilhar convite">
+      <PublishedInviteShare wedding={wedding} profile={profile} config={config} update={update} publishedAt={publishedAt} notify={notify} />{!publishedAt && <p className="editor-share-empty">Publiquem o convite para receber o link de compartilhamento.</p>}</EditorGroup>
       <div className="site-draft-toolbar"><span role="status" aria-live="polite">{autosaveStatus === 'saving' || saving ? 'Salvando rascunho…' : autosaveStatus === 'waiting' ? 'Alterações aguardando salvamento' : autosaveStatus === 'error' ? 'Não foi possível salvar. Tentem novamente.' : 'Rascunho salvo automaticamente'}</span><div><button type="button" className="button-outline" onClick={undoDraftChange} disabled={!draftHistory.past.length || saving} aria-label="Desfazer alteração"><Undo2 size={16} /> Desfazer</button><button type="button" className="button-outline" onClick={redoDraftChange} disabled={!draftHistory.future.length || saving} aria-label="Refazer alteração"><Redo2 size={16} /> Refazer</button></div></div>
       <div className="site-editor-actions"><button type="button" className="button-primary save-customize" onClick={() => onSave(profile, config)} disabled={saving || (!draftChanged && !profileChanged)}>{saving ? 'Salvando…' : 'Salvar rascunho agora'} <Check size={15} /></button><button type="button" className="button-outline" onClick={handlePublish} disabled={saving || !partnerOneName.trim() || !partnerTwoName.trim()}>{saving ? 'Publicando…' : publishedAt ? 'Publicar alterações' : 'Publicar convite'}</button></div>
-    </div>
+    </div></EditorCategory.Provider>
     <div className="customize-preview">
       <div className="preview-sticky-label"><span><span className="status-dot" /> {publishedAt && !draftChanged && JSON.stringify(config) === JSON.stringify(publishedConfig) ? 'PUBLICADO' : 'PRÉVIA AO VIVO'}</span><div className="preview-device-switch"><button type="button" className={device === 'desktop' ? 'active' : ''} aria-label="Prévia em desktop" onClick={() => setDevice('desktop')}><Monitor size={14} /></button><button type="button" className={device === 'tablet' ? 'active' : ''} aria-label="Prévia em tablet" onClick={() => setDevice('tablet')}><Tablet size={14} /></button><button type="button" className={device === 'mobile' ? 'active' : ''} aria-label="Prévia em celular" onClick={() => setDevice('mobile')}><Smartphone size={14} /></button></div></div>
       <div className="preview-expand-row"><button type="button" className="button-outline" onClick={() => setPreviewExpanded(true)}>Expandir prévia</button></div>
