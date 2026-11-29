@@ -764,3 +764,7 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 ## 43. Excluir foto em uso, 29/11/2026
 
 - Pedido do dono: excluir uma foto em uso a retira, depois da confirmação, do rascunho e do convite publicado, sem publicar as demais mudanças do rascunho. A confirmação informa onde a foto aparece.
+
+## 44. Alinhamento do texto na capa, 29/11/2026
+
+- A posição horizontal do texto da capa segue o alinhamento escolhido pelo casal. Nenhum tema desloca o texto para o lado quando o alinhamento é Centro ou Esquerda.
