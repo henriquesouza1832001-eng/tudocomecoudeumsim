@@ -713,3 +713,7 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 ## 32. Foto de capa como fundo do painel, 29/11/2026
 
 - O dono pediu a foto de capa do convite como plano de fundo do painel dos noivos, com um sombreado; no Início, onde ficava a foto, aparecem somente nomes e data. O enquadramento segue o escolhido para o convite. Sem foto de capa, o painel mantém o fundo anterior.
+
+## 33. Convite no celular, 29/11/2026
+
+- O dono pediu o convite no celular no nível dos melhores convites e autorizou publicar. Regras em `src/invite-mobile.css`: foto no alto sem texto sobre os rostos, nomes em uma linha, data, botão e depois o recado (com teto de tamanho no celular); seções centralizadas, cartões brancos para evento e formulários, traje e orientações em uma coluna, galeria com foto de destaque e pares.
