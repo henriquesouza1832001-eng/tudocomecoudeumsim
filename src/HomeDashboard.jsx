@@ -44,6 +44,8 @@ export default function HomeDashboard({ wedding, publishedAt, coverPhotoId, card
 
   useEffect(() => setQr(''), [url])
 
+  const photo = cover || '/images/fotos/album-buque.webp'
+
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(url)
@@ -66,7 +68,10 @@ export default function HomeDashboard({ wedding, publishedAt, coverPhotoId, card
   }
 
   return <div className="home-dashboard">
-    <section className="home-hero" style={{ backgroundImage: `linear-gradient(105deg, rgba(25, 32, 26, .88), rgba(25, 32, 26, .35)), url('${cover || '/images/fotos/album-buque.webp'}')` }}>
+    <section className="home-hero">
+      <img className="home-hero-backdrop" src={photo} alt="" aria-hidden="true" />
+      <img className="home-hero-photo" src={photo} alt={cover ? 'Foto de capa escolhida pelo casal' : ''} />
+      <div className="home-hero-text">
       <span>Bem-vindos</span>
       <h2>{names || 'Seus nomes'}</h2>
       {countdown && <dl className="home-countdown">{countdown.map(([value, label]) => <div key={label}><dd>{value}</dd><dt>{label}</dt></div>)}</dl>}
@@ -81,6 +86,7 @@ export default function HomeDashboard({ wedding, publishedAt, coverPhotoId, card
         <p className="home-link">O convite ainda não foi publicado.</p>
         <div className="home-share"><button type="button" onClick={onEditSite}>Preparar o convite</button></div>
       </>}
+      </div>
     </section>
     {qr && <figure className="home-qr"><img src={qr} alt="QR code do convite" width="220" height="220" /><figcaption>Aponte a câmera do celular para abrir o convite.</figcaption></figure>}
     <ul className="home-cards">{cards.map((card) => <li key={card.id}><button type="button" className={card.id === 'memories' ? 'home-card home-card-photo' : 'home-card'} onClick={() => onOpen(card.id)}>
