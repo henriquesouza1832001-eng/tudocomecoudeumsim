@@ -273,3 +273,14 @@
   .couple-role-page.couple-role-page .couple-panel-content .wedding-expense-manager > .role-card:first-child > .role-card-heading { margin: 0 0 8px; }
   .couple-role-page.couple-role-page .couple-panel-content .wedding-expense-manager > .role-card:first-child .role-card-heading .button-primary { width: 100%; justify-content: center; }
 }
+
+@media (max-width: 700px) {
+  .public-wedding-page .public-wedding-cover .public-wedding-cover-copy { gap: 12px; padding-top: 20px; padding-bottom: 20px; }
+  .public-wedding-page .public-wedding-cover .public-wedding-cover-copy > * { margin-top: 0; margin-bottom: 0; }
+  .public-wedding-page .public-wedding-cover .public-wedding-cover-copy h1 { font-size: min(calc(clamp(2.6rem, 13vw, 3.4rem) * var(--site-heading-scale, 1)), 8.5svh) !important; }
+  .public-wedding-page .public-wedding-cover .public-wedding-cover-copy .public-wedding-cover-date { padding-top: 8px; padding-bottom: 8px; font-size: .8125rem !important; line-height: 1.5; letter-spacing: .08em; }
+  .public-wedding-page .public-wedding-cover .public-wedding-cover-copy .public-wedding-cover-message { max-width: 34ch; font-size: min(calc(.9375rem * var(--site-text-scale, 1)), 1.0625rem) !important; line-height: 1.45; }
+  .public-wedding-page .public-wedding-cover .public-wedding-cover-copy .public-wedding-cover-message * { margin: 0; font-size: inherit; line-height: inherit; }
+  .public-wedding-page .public-wedding-cover .public-wedding-cover-copy .button-primary { flex: none; min-height: 48px; font-size: 1rem; }
+  .public-wedding-page .public-wedding-story > p { font-size: min(calc(1rem * var(--site-text-scale, 1)), 1.0625rem) !important; }
+}
