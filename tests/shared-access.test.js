@@ -102,6 +102,10 @@ test('team link stays usable by several people until the couple turns it off, an
   summary = await call(`${base}/attendance-summary`, { cookie: couple })
   assert.equal(summary.result.events[0].arrived, 1)
   assert.equal(summary.result.events[0].extras, 2)
+  assert.equal(summary.result.events[0].guests, undefined)
+  const sheet = (await call(`${base}/attendance-summary?names=1`, { cookie: couple })).result.events[0]
+  assert.deepEqual(sheet.guests.map((entry) => [entry.name, Boolean(entry.checked_in_at)]), [['Marina', true]])
+  assert.deepEqual(sheet.walkIns.map((entry) => [entry.name, entry.party_size]), [['Visitante', 2]])
   assert.equal((await call(`${base}/attendance-summary`, { cookie: firstCookie })).status, 404)
 
   assert.equal((await call(`${base}/members/${created.result.id}`, { method: 'PATCH', cookie: couple, body: { status: 'revoked' } })).status, 200)

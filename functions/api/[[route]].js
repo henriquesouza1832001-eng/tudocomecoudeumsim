@@ -1258,7 +1258,7 @@ app.post('/api/auth/team-invitation-preview', async (context) => {
   const token = typeof body?.token === 'string' ? body.token : ''
   if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return jsonError(context, 400, 'invalid_invitation')
   const invitation = await context.env.DB.prepare(`
-    SELECT a.email, a.status, m.role, m.status AS membership_status FROM auth_challenges c
+    SELECT a.email, a.status, m.role, m.profession, m.status AS membership_status FROM auth_challenges c
     JOIN accounts a ON a.id = c.account_id
     JOIN wedding_memberships m ON m.id = c.membership_id AND m.account_id = a.id
     JOIN weddings w ON w.id = m.wedding_id
@@ -1267,7 +1267,7 @@ app.post('/api/auth/team-invitation-preview', async (context) => {
         OR (m.status = 'active' AND m.role IN ('event_staff', 'checkin_staff')))
   `).bind(await tokenHash(token)).first()
   if (!invitation || !['pending', 'active'].includes(invitation.status)) return jsonError(context, 404, 'invitation_expired_or_used')
-  return context.json({ email: invitation.email, role: invitation.role, requiresLogin: invitation.status === 'active', activated: invitation.membership_status === 'active' })
+  return context.json({ email: invitation.email, role: invitation.role, profession: invitation.profession, requiresLogin: invitation.status === 'active', activated: invitation.membership_status === 'active' })
 })
 
 app.post('/api/auth/accept-team-invitation', async (context) => {
@@ -1939,7 +1939,7 @@ app.post('/api/couple/weddings/:weddingId/members/team-invitations', requireSess
       VALUES (?, ?, ?, 'event_staff_invitation_created', 'membership', ?, ?)`).bind(crypto.randomUUID(), context.get('session').account_id, weddingId, memberId, JSON.stringify({ profession, eventIds, expiresAt })),
   ]
   await context.env.DB.batch(statements)
-  return context.json({ id: memberId, name, email, role: 'checkin_staff', profession, status: 'pending', expiresAt, invitationUrl: `${new URL(context.req.url).origin}/aceitar-equipe#aceitar-equipe/${token}` }, 201)
+  return context.json({ id: memberId, name, email, role: 'checkin_staff', profession, status: 'pending', requiresLogin: Boolean(existingAccount), expiresAt, invitationUrl: `${new URL(context.req.url).origin}/aceitar-equipe#aceitar-equipe/${token}` }, 201)
 })
 
 app.post('/api/couple/weddings/:weddingId/members/invitations', requireSession, async (context) => {
@@ -3544,8 +3544,15 @@ app.get('/api/couple/weddings/:weddingId/attendance-summary', requireSession, as
   const summary = []
   for (const event of events.results) {
     const roster = await confirmedRoster(context, weddingId, event.id)
-    const extras = await context.env.DB.prepare('SELECT COALESCE(SUM(party_size), 0) AS total FROM check_ins WHERE wedding_id = ? AND event_id = ? AND guest_id IS NULL').bind(weddingId, event.id).first()
-    summary.push({ id: event.id, name: event.name, confirmed: roster.results.length, arrived: roster.results.filter((guest) => guest.checked_in_at).length, extras: extras?.total || 0 })
+    const walkIns = await context.env.DB.prepare('SELECT manual_name AS name, party_size, checked_in_at FROM check_ins WHERE wedding_id = ? AND event_id = ? AND guest_id IS NULL ORDER BY checked_in_at').bind(weddingId, event.id).all()
+    summary.push({
+      id: event.id,
+      name: event.name,
+      confirmed: roster.results.length,
+      arrived: roster.results.filter((guest) => guest.checked_in_at).length,
+      extras: walkIns.results.reduce((total, entry) => total + entry.party_size, 0),
+      ...(context.req.query('names') === '1' ? { guests: roster.results.map(({ name, checked_in_at }) => ({ name, checked_in_at })), walkIns: walkIns.results } : {}),
+    })
   }
   return context.json({ events: summary }, 200, { 'Cache-Control': 'no-store' })
 })

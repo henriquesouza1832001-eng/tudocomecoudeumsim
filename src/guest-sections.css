@@ -49,6 +49,8 @@
   .couple-role-page.couple-role-page .couple-rsvp-print .superadmin-table td:nth-child(1) { justify-content: flex-start; font-size: 15px; text-align: left; }
   .couple-role-page.couple-role-page .couple-rsvp-print .superadmin-table td:nth-child(1)::before { content: none; }
 }
+.forgot-password-link { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; text-decoration: underline; }
+.forgot-password-link + small { font: 400 13px/1.45 'DM Sans', system-ui, sans-serif; color: #6d726b; }
 .invite-modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; overflow: auto; background: rgba(20, 24, 20, .6); }
 .couple-role-page.couple-role-page .invite-modal .invitation-share-card { width: min(520px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); margin: 0; padding: 22px 18px; overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 18px 50px rgba(0, 0, 0, .3); }
 .couple-role-page.couple-role-page .invite-modal :is(h2, p) { margin: 0; text-align: left; }

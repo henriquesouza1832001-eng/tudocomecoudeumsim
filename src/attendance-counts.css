@@ -16,6 +16,15 @@
 .ceremony-countdown span { font-size: 16px; }
 .ceremony-summary > button { min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .ceremony-summary small { color: #6d726b; font-size: 12.5px; line-height: 1.45; }
+.attendance-sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; font-family: 'DM Sans', system-ui, sans-serif; color: #263b31; }
+.attendance-sheet :is(h2, p) { margin: 0; }
+.attendance-total { font-size: 15px; }
+.attendance-sheet > button { min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.attendance-rows { max-height: 420px; margin: 0; padding: 0; overflow-y: auto; list-style: none; border-top: 1px solid #e3ded3; }
+.attendance-rows li { padding: 10px 2px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; border-bottom: 1px solid #e3ded3; font-size: 14px; }
+.attendance-rows strong { min-width: 0; overflow-wrap: anywhere; }
+.attendance-rows span { color: #6d726b; }
+.attendance-rows li.attendance-row-in span { color: #1f7a4d; font-weight: 600; }
 @media print {
   .attendance-counts { display: none; }
 }

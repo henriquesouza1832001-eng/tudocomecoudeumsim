@@ -745,3 +745,8 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 
 - Pedido do dono: a função Cerimonialista mostra somente os dias que faltam, quantos confirmaram, quantos chegaram e o download da planilha final (CSV com nomes, chegada e totais, sem contatos). Não lê QR code nem registra entradas, também no servidor. A função Segurança mantém o controle de entrada.
 - O link individual do convidado abre em uma janela sobre a página, com o nome e o contato daquela pessoa. A aba Convidados usa uma única coluna em todas as suas áreas.
+
+## 40. Aba Planilha é a planilha de presença, 29/11/2026
+
+- Pedido do dono: em Convidados, a aba Planilha mostra e baixa a presença (confirmados, chegadas por QR code ou registro da portaria e entradas de última hora) para a contagem no fim da festa. A importação por arquivo passou para a área Lista.
+- Convite de equipe para e-mail que já tem conta pede a senha dessa conta; as telas oferecem recuperação de senha.
