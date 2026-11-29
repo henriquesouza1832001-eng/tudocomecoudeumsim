@@ -92,7 +92,7 @@ export default function MarketingLanding() {
       <section className="lp-invite" id="convite" aria-labelledby="t-invite">
         <div className="lp-head">
           <h2 id="t-invite">O convite de Melody &amp; Pedro</h2>
-          <p>24 de julho de 2027, em Belo Horizonte. É assim que os convidados deles veem no celular.</p>
+          <p>É assim que os convidados veem no celular. A data e o local mostrados são de exemplo.</p>
         </div>
         <ul className="lp-screens" tabIndex="0" aria-label="Telas do convite">
           {INVITE_SCREENS.map(([name, title, alt]) => <li key={name}><h3>{title}</h3><Phone name={name} alt={alt} /></li>)}

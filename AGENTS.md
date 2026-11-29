@@ -787,3 +787,4 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 - Pedido do dono: página inicial mais visual, sem aparência genérica, com casar.com e o painel do casal como referências, imagens reais do convite de Melody e Pedro e do painel, e contato de Henrique Souza no rodapé.
 - As imagens em `public/images/vitrine/` foram capturadas em ambiente local com o conteúdo publicado do casal, chave Pix, convidados e valores fictícios. Temas de exemplo usam nomes e foto ilustrativa.
 - Enviada somente à branch de prévia. Publicar depois da aprovação do dono, que deve confirmar a autorização do casal para uso do nome e das fotos.
+- Pedido do dono: a vitrine não mostra data, horário nem local reais do casamento; usa valores de exemplo.
