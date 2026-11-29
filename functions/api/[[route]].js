@@ -115,7 +115,7 @@ function validGuestCamera(camera) {
 function validCoverMessages(messages) {
   if (messages === undefined) return defaultSiteConfig.coverMessages
   if (!messages || typeof messages !== 'object' || Array.isArray(messages)) return null
-  if (typeof messages['pt-BR'] !== 'string' || Object.entries(messages).some(([language, value]) => !legacySiteLanguages.includes(language) || typeof value !== 'string' || value.length > 240)) return null
+  if (typeof messages['pt-BR'] !== 'string' || Object.entries(messages).some(([language, value]) => !legacySiteLanguages.includes(language) || typeof value !== 'string' || value.length > 300)) return null
   return Object.fromEntries(Object.entries(messages).map(([language, value]) => [language, value.trim()]))
 }
 
@@ -215,7 +215,7 @@ function validWeddingDetails(details) {
   if (details === undefined) return fallback
   const allowedKeys = new Set([...Object.keys(fallback), 'venue', 'address', 'ceremonyTime', 'receptionTime'])
   if (!details || typeof details !== 'object' || Array.isArray(details) || Object.keys(details).some((key) => !allowedKeys.has(key))) return null
-  const limits = { schedule: 1200, menu: 1200, dressCode: 120 }
+  const limits = { schedule: 1200, menu: 1200, dressCode: 250 }
   const result = {}
   for (const [key, limit] of Object.entries(limits)) {
     const value = details[key] ?? ''

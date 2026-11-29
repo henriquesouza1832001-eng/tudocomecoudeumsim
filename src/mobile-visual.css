@@ -279,8 +279,31 @@
   .public-wedding-page .public-wedding-cover .public-wedding-cover-copy > * { margin-top: 0; margin-bottom: 0; }
   .public-wedding-page .public-wedding-cover .public-wedding-cover-copy h1 { font-size: min(calc(clamp(2.6rem, 13vw, 3.4rem) * var(--site-heading-scale, 1)), 8.5svh) !important; }
   .public-wedding-page .public-wedding-cover .public-wedding-cover-copy .public-wedding-cover-date { padding-top: 8px; padding-bottom: 8px; font-size: .8125rem !important; line-height: 1.5; letter-spacing: .08em; }
-  .public-wedding-page .public-wedding-cover .public-wedding-cover-copy .public-wedding-cover-message { max-width: 34ch; font-size: min(calc(.9375rem * var(--site-text-scale, 1)), 1.0625rem) !important; line-height: 1.45; }
+  .public-wedding-page .public-wedding-cover .public-wedding-cover-copy .public-wedding-cover-message { max-width: 34ch; font-size: min(calc(.9375rem * var(--site-text-scale, 1)), 1rem) !important; line-height: 1.4; overflow-wrap: anywhere; }
   .public-wedding-page .public-wedding-cover .public-wedding-cover-copy .public-wedding-cover-message * { margin: 0; font-size: inherit; line-height: inherit; }
   .public-wedding-page .public-wedding-cover .public-wedding-cover-copy .button-primary { flex: none; min-height: 48px; font-size: 1rem; }
   .public-wedding-page .public-wedding-story > p { font-size: min(calc(1rem * var(--site-text-scale, 1)), 1.0625rem) !important; }
+}
+
+@media (max-width: 700px) {
+  .couple-role-page .role-main > .couple-panel-tabs > button:nth-of-type(7):last-of-type { grid-column: span 2; }
+  .couple-role-page.couple-role-page .couple-panel-content :is(.customizer-content-group, .customizer-extra-fields) label.font-pair-label { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; justify-items: stretch; margin: 0; }
+  .couple-role-page.couple-role-page .couple-panel-content :is(input, textarea, select):not(.public-wedding-page *, [type="checkbox"], [type="radio"], [type="range"], [type="color"]) { font-weight: 400; }
+  .couple-role-page.couple-role-page .couple-panel-content :is(.customizer-content-group, .customizer-extra-fields) :is(textarea, input:not([type="checkbox"], [type="radio"]), select) { width: 100%; max-width: none; }
+  .couple-role-page.couple-role-page .couple-panel-content :is(.customizer-content-group, .customizer-extra-fields) textarea { min-height: 132px; padding: 12px; line-height: 1.5; resize: vertical; field-sizing: content; max-height: 320px; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-content-group .font-pair-label > small { justify-self: end; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-content-heading { margin: 0; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-story-toggle { min-height: 52px; margin: 0; padding: 10px 12px; border-radius: 12px; }
+  .couple-role-page.couple-role-page .couple-panel-content details.customizer-extra-fields { margin: 0 0 8px; padding: 0; border: 0; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(38, 59, 49, .08); }
+  .couple-role-page.couple-role-page .couple-panel-content details.customizer-extra-fields > summary { min-height: 50px; margin: 0; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; background: transparent; color: #263b31; font-size: 14.5px; font-weight: 600; line-height: 1.3; list-style: none; cursor: pointer; }
+  .couple-role-page.couple-role-page .couple-panel-content details.customizer-extra-fields > summary::-webkit-details-marker { display: none; }
+  .couple-role-page.couple-role-page .couple-panel-content details.customizer-extra-fields > summary::after { content: '+'; width: auto; height: auto; flex: none; border: 0; background: none; color: #8a2f35; font-size: 22px; font-weight: 400; }
+  .couple-role-page.couple-role-page .couple-panel-content details.customizer-extra-fields[open] > summary::after { content: '–'; }
+  .couple-role-page.couple-role-page .couple-panel-content details.customizer-extra-fields > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 0 12px 12px; }
+}
+
+@media (max-width: 700px) {
+  .couple-role-page.couple-role-page .couple-panel-content details.customizer-extra-fields > div > * { min-width: 0; margin: 0; }
+  .couple-role-page.couple-role-page .couple-panel-content details.customizer-extra-fields > div > :not(label) { padding: 0; border: 0; background: transparent; }
+  .couple-role-page.couple-role-page .couple-panel-content .customizer-step-note { margin: 0 0 8px; padding: 0 4px; border: 0; background: transparent; font-size: 12.5px; }
 }
