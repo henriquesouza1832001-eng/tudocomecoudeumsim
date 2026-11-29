@@ -50,7 +50,7 @@ function routeData(path) {
   if (path === '/api/invitation/companions') return { companions: [] }
   if (path === '/api/invitation/photos') return { photos: [], limit: 200, remaining: 200 }
   if (path === '/api/godparent/tasks') return { tasks: [sampleTask] }
-  if (path === '/api/public/weddings/ana-e-caio') return { wedding: sampleInvitation.wedding, siteConfig: sampleConfig, events: [sampleEvent], gifts: [sampleGift], guestPolicy: { companionsAllowed: true, maxCompanions: 1 } }
+  if (path === '/api/public/weddings/ana-e-caio') return { wedding: sampleInvitation.wedding, siteConfig: sampleConfig, events: [sampleEvent], gifts: [sampleGift, ...['Jantar romântico|25000', 'Passeio de barco|30000', 'Cafeteira|30000', 'Jogo de toalhas|18000', 'Noite de cinema|10000'].map((entry, index) => ({ ...sampleGift, id: `demo-gift-${index + 2}`, title: entry.split('|')[0], amount_cents: Number(entry.split('|')[1]) }))], guestPolicy: { companionsAllowed: true, maxCompanions: 1 } }
   if (path === '/api/staff/events') return { events: [sampleEvent] }
   if (path === `/api/staff/events/${eventId}/guests`) return { guests: [{ ...sampleGuest, attendance_status: 'confirmed', checked_in_at: null }], walkIns: [] }
   if (path === `/api/staff/events/${eventId}/offline-roster`) return { guests: [sampleGuest], walkIns: [] }

@@ -1,54 +1,70 @@
 import { useEffect, useRef, useState } from 'react'
-import { BedDouble, ChevronLeft, Gift, Home, ListChecks, PencilLine, PiggyBank, Plane, Plus, ShoppingBag, Sparkles, UtensilsCrossed, X } from 'lucide-react'
+import { ChevronLeft, Gift, ListChecks, PencilLine, PiggyBank, Plus, ShoppingBag, X } from 'lucide-react'
 import { GIFT_PRESETS, PRESET_CATEGORIES, presetTotalCents } from './gift-presets.js'
+import { GiftPicture } from './gift-images.jsx'
 import './gift-hub.css'
+import './gift-shop.css'
 
 const GIFT_LIMIT = 60
 const brl = (cents) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100)
 
-const COVER_ICONS = { Casa: Home, 'Lua de mel': Plane, 'Experiências': Sparkles, Outros: Gift }
-const coverIcon = (preset) => (preset.id === 'cozinha' || preset.id === 'area-gourmet' ? UtensilsCrossed : preset.id === 'quarto-do-casal' ? BedDouble : COVER_ICONS[preset.category] || Gift)
+const LIST_COVERS = { Casa: 'album-mesa', 'Lua de mel': 'fechamento', 'Experiências': 'hero-casal', Outros: 'painel-presentes' }
 
 function PresetCover({ preset }) {
-  const Icon = coverIcon(preset)
-  return <span className={`gift-preset-cover gift-cover-${preset.id}`} aria-hidden="true"><Icon size={46} strokeWidth={1.4} /></span>
+  return <span className="gift-preset-cover" style={{ backgroundImage: `url('/images/fotos/${LIST_COVERS[preset.category] || 'painel-presentes'}.webp')` }} aria-hidden="true" />
 }
 
-function PresetDialog({ activeCount, busy, onClose, onAdd }) {
-  const [category, setCategory] = useState('Todas')
-  const [openId, setOpenId] = useState(null)
-  const dialogRef = useRef(null)
-  const room = GIFT_LIMIT - activeCount
-  const opened = GIFT_PRESETS.find((item) => item.id === openId)
-  const visible = GIFT_PRESETS.filter((item) => category === 'Todas' || item.category === category)
+const normalizeTitle = (title) => title.trim().toLocaleLowerCase('pt-BR')
 
+function useDialogKeys(dialogRef, busy, onClose) {
+  const closeRef = useRef(onClose)
+  const busyRef = useRef(busy)
+  useEffect(() => { closeRef.current = onClose; busyRef.current = busy })
   useEffect(() => {
     const previous = document.activeElement
     dialogRef.current?.querySelector('button')?.focus()
-    const onKey = (event) => { if (event.key === 'Escape' && !busy) onClose() }
+    const onKey = (event) => { if (event.key === 'Escape' && !busyRef.current) closeRef.current() }
     document.addEventListener('keydown', onKey)
     return () => { document.removeEventListener('keydown', onKey); previous?.focus?.() }
-  }, [busy, onClose])
+  }, [dialogRef])
+}
 
-  const limitMessage = (preset) => preset.items.length > room ? `Esta lista tem ${preset.items.length} presentes e só cabem mais ${Math.max(room, 0)} (limite de ${GIFT_LIMIT} ativos). Arquivem alguns itens para continuar.` : ''
+function PickCard({ item, added, full, busy, onAdd }) {
+  return <li className="gift-pick-card"><GiftPicture title={item.title} /><div><strong>{item.title}</strong><b>{brl(item.amountCents)}</b><button type="button" disabled={busy || added || full} onClick={() => onAdd({ name: item.title, items: [item] })} aria-label={added ? `${item.title} já está na lista` : `Adicionar ${item.title}`}>{added ? 'Na lista' : 'Adicionar'}</button></div></li>
+}
+
+function PresetDialog({ gifts, busy, onClose, onAdd }) {
+  const [category, setCategory] = useState('Todas')
+  const [openId, setOpenId] = useState(null)
+  const dialogRef = useRef(null)
+  const activeTitles = new Set(gifts.filter((gift) => gift.status === 'active').map((gift) => normalizeTitle(gift.title)))
+  const room = GIFT_LIMIT - gifts.filter((gift) => gift.status === 'active').length
+  const opened = GIFT_PRESETS.find((item) => item.id === openId)
+  const visible = GIFT_PRESETS.filter((item) => category === 'Todas' || item.category === category)
+  const missing = (preset) => preset.items.filter((item) => !activeTitles.has(normalizeTitle(item.title)))
+  useDialogKeys(dialogRef, busy, onClose)
+
+  const addAll = (preset) => onAdd({ ...preset, items: missing(preset) })
+  const limitMessage = (preset) => missing(preset).length > room ? `Faltam ${missing(preset).length} presentes desta lista e só cabem mais ${Math.max(room, 0)} (limite de ${GIFT_LIMIT} ativos).` : ''
+  const addLabel = (preset) => !missing(preset).length ? 'Lista completa adicionada' : missing(preset).length === preset.items.length ? 'Adicionar lista completa' : `Adicionar os ${missing(preset).length} que faltam`
 
   return <div className="gift-preset-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose() }}>
-    <section className="gift-preset-dialog gift-catalog-view" role="dialog" aria-modal="true" aria-labelledby="gift-preset-title" ref={dialogRef}>
+    <section className="gift-preset-dialog gift-catalog-view gift-pick-dialog" role="dialog" aria-modal="true" aria-labelledby="gift-preset-title" ref={dialogRef}>
       <header>
-        <div className="gift-catalog-heading">{opened && <button type="button" className="gift-preset-back" onClick={() => setOpenId(null)} aria-label="Voltar às listas"><ChevronLeft size={22} /></button>}<div><span className="eyebrow">LISTAS PRONTAS</span><h2 id="gift-preset-title">{opened ? opened.name : 'Listas pré-prontas'}</h2></div></div>
+        <div className="gift-catalog-heading">{opened && <button type="button" className="gift-preset-back" onClick={() => setOpenId(null)} aria-label="Voltar às listas"><ChevronLeft size={22} /></button>}<div><h2 id="gift-preset-title">{opened ? opened.name : 'Listas prontas'}</h2></div></div>
         <button type="button" className="gift-preset-close" onClick={onClose} disabled={busy} aria-label="Fechar"><X size={20} /></button>
       </header>
       {opened ? <>
-        <p>{opened.note}. Os valores são sugestões: depois de adicionar, vocês podem editar, trocar ou excluir cada presente.</p>
-        <ul className="gift-preset-items" aria-label={`Presentes da lista ${opened.name}`}>{opened.items.map((item) => <li key={item.title}><span>{item.title}<small>{item.description}</small></span><strong>{brl(item.amountCents)}</strong></li>)}</ul>
-        <p className="gift-preset-total">{opened.items.length} presentes · {brl(presetTotalCents(opened))} no total</p>
+        <p>{opened.note}. Adicionem a lista completa ou só o que quiserem. Depois dá para editar os valores.</p>
+        <p className="gift-preset-total">{opened.items.length} presentes · {brl(presetTotalCents(opened))}</p>
+        <button type="button" className="gift-summary-button" disabled={busy || !missing(opened).length || missing(opened).length > room} onClick={() => addAll(opened)}>{busy ? 'Adicionando…' : addLabel(opened)}</button>
         {limitMessage(opened) && <p className="admin-form-error" role="alert">{limitMessage(opened)}</p>}
-        <footer><button type="button" className="button-outline" onClick={() => setOpenId(null)} disabled={busy}>Voltar</button><button type="button" className="button-primary" disabled={busy || opened.items.length > room} onClick={() => onAdd(opened)}>{busy ? 'Adicionando…' : `Adicionar ${opened.items.length} presentes`}</button></footer>
+        <ul className="gift-pick-grid" aria-label={`Presentes da lista ${opened.name}`}>{opened.items.map((item) => <PickCard key={item.title} item={item} added={activeTitles.has(normalizeTitle(item.title))} full={room < 1} busy={busy} onAdd={onAdd} />)}</ul>
       </> : <>
         <div className="gift-catalog-tabs" role="tablist" aria-label="Categorias">{PRESET_CATEGORIES.map((item) => <button type="button" role="tab" aria-selected={category === item} className={category === item ? 'active' : ''} key={item} onClick={() => setCategory(item)}>{item}</button>)}</div>
         <ul className="gift-catalog-grid">{visible.map((preset) => <li key={preset.id} className="gift-catalog-card">
           <button type="button" className="gift-catalog-open" onClick={() => setOpenId(preset.id)} aria-label={`Ver itens da lista ${preset.name}`}><PresetCover preset={preset} /><span className="gift-catalog-info"><strong>{preset.name}</strong><span><small>{preset.items.length} presentes</small><small>{brl(presetTotalCents(preset))}</small></span></span></button>
-          <button type="button" className="gift-catalog-add" disabled={busy || preset.items.length > room} title={limitMessage(preset) || undefined} onClick={() => onAdd(preset)}><Plus size={16} /> Adicionar</button>
+          <button type="button" className="gift-catalog-add" disabled={busy || !missing(preset).length || missing(preset).length > room} title={limitMessage(preset) || undefined} onClick={() => addAll(preset)}>{missing(preset).length ? <><Plus size={16} /> Adicionar</> : 'Adicionada'}</button>
         </li>)}</ul>
         {room < 1 && <p className="admin-form-error" role="alert">O limite de {GIFT_LIMIT} presentes ativos foi atingido. Arquivem alguns itens para adicionar uma lista.</p>}
       </>}
@@ -57,20 +73,21 @@ function PresetDialog({ activeCount, busy, onClose, onAdd }) {
 }
 
 function CatalogDialog({ gifts, busy, onClose, onAdd }) {
-  const catalogItems = GIFT_PRESETS.flatMap((preset) => preset.items.map((item) => ({ ...item, category: preset.name })))
-    .filter((item) => !gifts.some((gift) => gift.status === 'active' && gift.title.trim().toLocaleLowerCase('pt-BR') === item.title.toLocaleLowerCase('pt-BR')))
-  const [selectedTitle, setSelectedTitle] = useState(catalogItems[0]?.title || '')
-  const selectedItem = catalogItems.find((item) => item.title === selectedTitle) || catalogItems[0]
-
-  async function addItem() {
-    if (selectedItem && await onAdd({ name: 'Catálogo', items: [selectedItem] })) onClose()
-  }
+  const [query, setQuery] = useState('')
+  const [order, setOrder] = useState('price-asc')
+  const dialogRef = useRef(null)
+  useDialogKeys(dialogRef, busy, onClose)
+  const activeTitles = new Set(gifts.filter((gift) => gift.status === 'active').map((gift) => normalizeTitle(gift.title)))
+  const room = GIFT_LIMIT - gifts.filter((gift) => gift.status === 'active').length
+  const unique = [...new Map(GIFT_PRESETS.flatMap((preset) => preset.items).map((item) => [normalizeTitle(item.title), item])).values()]
+  const items = unique.filter((item) => normalizeTitle(item.title).includes(normalizeTitle(query))).sort((first, second) => order === 'name' ? first.title.localeCompare(second.title, 'pt-BR') : order === 'price-asc' ? first.amountCents - second.amountCents : second.amountCents - first.amountCents)
 
   return <div className="gift-preset-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose() }}>
-    <section className="gift-preset-dialog" role="dialog" aria-modal="true" aria-labelledby="gift-catalog-title">
-      <header><div><span className="eyebrow">IDEIAS PARA A LISTA</span><h2 id="gift-catalog-title">Adicionar presente do catálogo</h2></div><button type="button" className="gift-preset-close" onClick={onClose} disabled={busy} aria-label="Fechar"><X size={20} /></button></header>
-      {selectedItem ? <><label>Escolha um presente<select value={selectedItem.title} onChange={(event) => setSelectedTitle(event.target.value)}>{catalogItems.map((item) => <option key={`${item.category}-${item.title}`} value={item.title}>{item.title} · {item.category}</option>)}</select></label><div className="gift-catalog-preview"><strong>{selectedItem.title}</strong><span>{selectedItem.description}</span><b>{brl(selectedItem.amountCents)}</b></div></> : <p>Todos os presentes do catálogo já estão na lista.</p>}
-      <footer><button type="button" className="button-outline" onClick={onClose} disabled={busy}>Cancelar</button><button type="button" className="button-primary" disabled={busy || !selectedItem || gifts.filter((gift) => gift.status === 'active').length >= GIFT_LIMIT} onClick={addItem}>{busy ? 'Adicionando…' : 'Adicionar à lista'}</button></footer>
+    <section className="gift-preset-dialog gift-pick-dialog" role="dialog" aria-modal="true" aria-labelledby="gift-catalog-title" ref={dialogRef}>
+      <header><div><h2 id="gift-catalog-title">Catálogo de presentes</h2></div><button type="button" className="gift-preset-close" onClick={onClose} disabled={busy} aria-label="Fechar"><X size={20} /></button></header>
+      <div className="gift-pick-tools"><label>Buscar<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nome do presente" /></label><label>Ordenar por<select value={order} onChange={(event) => setOrder(event.target.value)}><option value="price-asc">Menor valor</option><option value="price-desc">Maior valor</option><option value="name">Nome</option></select></label></div>
+      {room < 1 && <p className="admin-form-error" role="alert">O limite de {GIFT_LIMIT} presentes ativos foi atingido.</p>}
+      {items.length ? <ul className="gift-pick-grid">{items.map((item) => <PickCard key={item.title} item={item} added={activeTitles.has(normalizeTitle(item.title))} full={room < 1} busy={busy} onAdd={onAdd} />)}</ul> : <p>Nenhum presente encontrado. Criem um do jeito de vocês.</p>}
     </section>
   </div>
 }
@@ -85,10 +102,6 @@ export default function GiftHub({ gifts, pix, pixEnabled, pixValid, displayLabel
     { id: 'fixed', icon: PencilLine, label: 'Crie presente do seu jeito', run: () => onStart('fixed') },
     { id: 'free', icon: PiggyBank, label: 'Receber contribuição livre', run: () => onStart('free') },
   ]
-
-  async function addPreset(preset) {
-    if (await onAddPreset(preset)) setPresetOpen(false)
-  }
 
   return <section className="gift-hub" aria-labelledby="gift-hub-title">
     <ol className="gift-steps" aria-label="Como funciona"><li className={pixEnabled ? 'done' : ''}><b>1</b> Informe a chave Pix</li><li className={active.length ? 'done' : ''}><b>2</b> Adicione os presentes</li><li><b>3</b> Publique o convite</li></ol>
@@ -110,7 +123,7 @@ export default function GiftHub({ gifts, pix, pixEnabled, pixValid, displayLabel
       </aside>
     </div>
     <ul className="gift-hub-actions">{actions.map((action) => <li key={action.id}><button type="button" id={`gift-open-${action.id}`} className="gift-action-card" onClick={action.run} disabled={busy}><span className={`gift-action-icon gift-action-icon-${action.id}`} aria-hidden="true"><action.icon size={30} strokeWidth={1.6} /></span><span className="gift-action-label">{action.label}</span><span className="gift-action-plus" aria-hidden="true"><Plus size={22} /></span></button></li>)}</ul>
-    {presetOpen && <PresetDialog activeCount={active.length} busy={busy} onClose={() => setPresetOpen(false)} onAdd={addPreset} />}
+    {presetOpen && <PresetDialog gifts={gifts} busy={busy} onClose={() => setPresetOpen(false)} onAdd={onAddPreset} />}
     {catalogOpen && <CatalogDialog gifts={gifts} busy={busy} onClose={() => setCatalogOpen(false)} onAdd={onAddPreset} />}
   </section>
 }

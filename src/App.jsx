@@ -12,6 +12,8 @@ import './panel-layout.css'
 import HomeDashboard from './HomeDashboard.jsx'
 import OpenCamera from './OpenCamera.jsx'
 import CameraQrCard from './CameraQrCard.jsx'
+import PublicGiftList from './PublicGiftList.jsx'
+import { GiftPicture } from './gift-images.jsx'
 import { PRODUCT_DOMAIN, PRODUCT_NAME } from './product-config.js'
 import { weddingSiteUrl, weddingSlug } from './wedding-host.js'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
@@ -26,7 +28,6 @@ import { extractPhotoColorSuggestions } from './photo-palette.js'
 import { COVER_ZOOM_MAX, COVER_ZOOM_MIN, coverImageStyle, resolveCoverFraming } from './cover-framing.js'
 import { HEADING_PT_DEFAULT, HEADING_PT_OPTIONS, SITE_FONT_CHOICES, TEXT_PT_DEFAULT, TEXT_PT_OPTIONS, headingScaleValue, resolveHeadingPt, resolveSiteFonts, resolveTextPt, textScaleValue } from './site-fonts.js'
 import { checkSitePublication } from './site-publication-check.js'
-import { giftCartTotalCents, parseGiftAmountCents } from './gift-cart.js'
 import { resolveImageAlt } from './photo-alt.js'
 import { isValidPixKey } from './pix-key.js'
 import { createSiteDraftHistory, recordSiteDraftChange, redoSiteDraft, undoSiteDraft } from './site-draft-history.js'
@@ -58,7 +59,6 @@ import {
   Menu,
   Monitor,
   MessageCircle,
-  ShoppingCart,
   Paintbrush,
   Pencil,
   Printer,
@@ -306,7 +306,7 @@ function GiftThumb({ photoId, title }) {
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
   }, [photoId])
-  return <span className="gift-list-thumb">{url ? <img src={url} alt={'Foto de ' + title} /> : <span aria-hidden="true">Sem foto</span>}</span>
+  return <span className="gift-list-thumb">{url ? <img src={url} alt={'Foto de ' + title} /> : <GiftPicture title={title} />}</span>
 }
 
 function BrandMark() {
@@ -374,7 +374,7 @@ function WeddingInvitationContent({ config, eventDate, eventTime, events, gifts,
     Cronograma: events.length > 0 && <WeddingDayScheduleSection events={events} timezone={timezone} title={sectionTitle('Cronograma', 'Momentos da celebração')} />,
     'Dress code': details.dressCode && !(details.schedule || details.menu) && <section className="public-wedding-details" id="dress-code"><article><span className="eyebrow">{sectionTitle('Dress code', 'TRAJE SUGERIDO')}</span><p>{details.dressCode}</p></article></section>,
     'Galeria de fotos': <div id="fotos-do-casal">{config?.siteCarouselEnabled && carouselPhotos.length > 0 && <WeddingPhotoCarousel photos={carouselPhotos} mediaUrl={mediaUrl} autoplay={Boolean(config.siteCarouselAutoplay)} imageAltTexts={config.imageAltTexts} title={sectionTitle('Galeria de fotos', 'Alguns instantes nossos')} />}{gallery.length > 0 && <section className="public-wedding-gallery">{!config?.siteCarouselEnabled && <span className="eyebrow">{sectionTitle('Galeria de fotos', 'FOTOS DO CASAL')}</span>}<div>{gallery.map((id) => mediaUrl(id) && <img key={id} src={mediaUrl(id)} alt={imageAltText(config, id, 'Foto do casal')} />)}</div></section>}</div>,
-    'Lista de presentes': (showGifts || showPix) && <div className="public-wedding-giving-sections">{showGifts && (giftMode === 'inline' ? <WeddingGiftsSection gifts={gifts} presentation={giftPresentation} mediaUrl={mediaUrl} imageAltTexts={config?.imageAltTexts} title={sectionTitle('Lista de presentes', 'Um carinho para os noivos')} pix={config?.pix} preview={preview} /> : <section className="public-wedding-display-cta"><span className="eyebrow">LISTA DE PRESENTES</span><h2>{sectionTitle('Lista de presentes', 'Um carinho para os noivos')}</h2>{preview ? <button className="button-primary" type="button" onClick={onOpenGifts}>Ver lista de presentes <ArrowRight size={15} /></button> : <a className="button-primary" href={`${weddingUrl}?pagina=presentes`}>Ver lista de presentes <ArrowRight size={15} /></a>}</section>)}{showPix && (pixMode === 'inline' ? <WeddingPixSection pix={config?.pix || {}} title={sectionTitle('Lista de presentes', 'Um presente com carinho')} preview={preview} onCopy={onCopyPix} /> : <section className="public-wedding-display-cta"><span className="eyebrow">UM PRESENTE COM CARINHO</span><h2>{sectionTitle('Lista de presentes', 'Um presente com carinho')}</h2>{preview ? <button className="button-primary" type="button" onClick={onOpenPix}>Presentear via Pix <ArrowRight size={15} /></button> : <a className="button-primary" href={`${weddingUrl}?pagina=pix`}>Presentear via Pix <ArrowRight size={15} /></a>}</section>)}</div>,
+    'Lista de presentes': (showGifts || showPix) && <div className="public-wedding-giving-sections">{showGifts && (giftMode === 'inline' ? <PublicGiftList gifts={gifts} presentation={giftPresentation} mediaUrl={mediaUrl} imageAltTexts={config?.imageAltTexts} title={sectionTitle('Lista de presentes', 'Um carinho para os noivos')} pix={config?.pix} preview={preview} /> : <section className="public-wedding-display-cta"><span className="eyebrow">LISTA DE PRESENTES</span><h2>{sectionTitle('Lista de presentes', 'Um carinho para os noivos')}</h2>{preview ? <button className="button-primary" type="button" onClick={onOpenGifts}>Ver lista de presentes <ArrowRight size={15} /></button> : <a className="button-primary" href={`${weddingUrl}?pagina=presentes`}>Ver lista de presentes <ArrowRight size={15} /></a>}</section>)}{showPix && (pixMode === 'inline' ? <WeddingPixSection pix={config?.pix || {}} title={sectionTitle('Lista de presentes', 'Um presente com carinho')} preview={preview} onCopy={onCopyPix} /> : <section className="public-wedding-display-cta"><span className="eyebrow">UM PRESENTE COM CARINHO</span><h2>{sectionTitle('Lista de presentes', 'Um presente com carinho')}</h2>{preview ? <button className="button-primary" type="button" onClick={onOpenPix}>Presentear via Pix <ArrowRight size={15} /></button> : <a className="button-primary" href={`${weddingUrl}?pagina=pix`}>Presentear via Pix <ArrowRight size={15} /></a>}</section>)}</div>,
     'Hospedagem e dicas': <WeddingEditorialSection id="hospedagem" label="HOSPEDAGEM E DICAS" title={sectionTitle('Hospedagem e dicas')} body={config?.sectionContent?.['Hospedagem e dicas']?.['pt-BR']?.body} />,
     'Perguntas frequentes': <WeddingEditorialSection id="perguntas-frequentes" label="PERGUNTAS FREQUENTES" title={sectionTitle('Perguntas frequentes')} body={config?.sectionContent?.['Perguntas frequentes']?.['pt-BR']?.body} />,
     Playlist: <WeddingPlaylistSection title={sectionTitle('Playlist')} url={config?.sectionContent?.Playlist?.['pt-BR']?.body} />,
@@ -538,67 +538,12 @@ function WeddingDayScheduleSection({ events, timezone, title }) {
   return <section className="public-wedding-schedule" id="cronograma-do-dia"><span className="eyebrow">CRONOGRAMA DO DIA</span><h2>{title || 'Momentos da celebração'}</h2><div>{scheduledEvents.map((event) => <article key={event.id}><time dateTime={event.starts_at || undefined}>{event.starts_at ? formatInviteEventDate(event.starts_at, 'pt-BR', timezone) : 'Horário a confirmar'}</time><div><small>{EVENT_TYPE_LABELS[event.event_type] || 'Evento'}</small><h3>{event.name}</h3>{event.venue_name && <p>{event.venue_name}</p>}</div></article>)}</div></section>
 }
 
-function WeddingGiftsSection({ gifts, presentation = {}, mediaUrl = () => '', imageAltTexts = {}, title, pix = {}, preview = false, id = 'presentes' }) {
-  const [selectedCategory, setSelectedCategory] = useState('Todas')
-  const [customAmounts, setCustomAmounts] = useState({})
-  const [cart, setCart] = useState([])
-  const [showPixPayment, setShowPixPayment] = useState(false)
-  const [cartError, setCartError] = useState('')
-  const [copied, setCopied] = useState(false)
-  const pixInputRef = useRef(null)
-  const activeGifts = gifts.filter((gift) => !gift.status || gift.status === 'active')
-  const categoryFor = (gift) => presentation[gift.id]?.category || 'Outros'
-  const categories = [...new Set(activeGifts.map(categoryFor))]
-  const visibleGifts = selectedCategory === 'Todas' ? activeGifts : activeGifts.filter((gift) => categoryFor(gift) === selectedCategory)
-  const pixReady = Boolean(pix.enabled && pix.key?.trim())
-  const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0)
-  const totalCents = giftCartTotalCents(cart)
-
-  function addToCart(gift) {
-    const fixedAmount = gift.gift_type === 'fixed' && Number.isSafeInteger(gift.amount_cents) && gift.amount_cents > 0
-    const amountCents = fixedAmount ? gift.amount_cents : parseGiftAmountCents(customAmounts[gift.id])
-    if (!amountCents) {
-      setCartError(`Informe o valor de ${gift.title} antes de adicionar ao carrinho.`)
-      return
-    }
-    setCartError('')
-    setCart((current) => {
-      const existing = current.find((item) => item.giftId === gift.id)
-      if (existing) return current.map((item) => item.giftId === gift.id ? { ...item, quantity: item.quantity + 1 } : item)
-      return [...current, { giftId: gift.id, title: gift.title, amountCents, quantity: 1, variable: !fixedAmount }]
-    })
-  }
-
-  function updateCartItem(giftId, change) {
-    setCart((current) => current.map((item) => item.giftId === giftId ? { ...item, ...change } : item))
-  }
-
-  function removeFromCart(giftId) {
-    setCart((current) => current.filter((item) => item.giftId !== giftId))
-    setShowPixPayment(false)
-  }
-
-  async function copyCartPixKey() {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(pix.key.trim())
-    } else {
-      pixInputRef.current?.focus()
-      pixInputRef.current?.select()
-      if (!document.execCommand('copy')) throw new Error('copy_unavailable')
-    }
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1800)
-  }
-
-  return <section className="public-wedding-gifts" id={id}><span className="eyebrow">Com carinho</span><h2>{title || 'Um carinho para os noivos'}</h2><p className="gift-cart-intro">Escolha os presentes e, ao final, transfira o total diretamente para a chave Pix do casal.</p>{categories.length > 1 && <div className="public-gift-filters" role="group" aria-label="Filtrar presentes por categoria"><button type="button" className={selectedCategory === 'Todas' ? 'active' : ''} aria-pressed={selectedCategory === 'Todas'} onClick={() => setSelectedCategory('Todas')}>Todas</button>{categories.map((category) => <button type="button" key={category} className={selectedCategory === category ? 'active' : ''} aria-pressed={selectedCategory === category} onClick={() => setSelectedCategory(category)}>{category}</button>)}</div>}<div className="public-gift-grid">{visibleGifts.map((gift) => { const photoId = presentation[gift.id]?.photoId; const image = photoId ? mediaUrl(photoId) : ''; const fixedAmount = gift.gift_type === 'fixed' && Number.isSafeInteger(gift.amount_cents) && gift.amount_cents > 0; const inCart = cart.some((item) => item.giftId === gift.id); return <article className="gift-cart-card" key={gift.id}>{image ? <img className="public-gift-photo" src={image} alt={resolveImageAlt(imageAltTexts[photoId]?.['pt-BR'], `Foto do presente: ${gift.title}`)} /> : <div className="public-gift-monogram" aria-hidden="true"><Gift size={23} /></div>}<div className="gift-cart-card-content"><small className="public-gift-category">{categoryFor(gift)}</small><h3>{gift.title}</h3>{gift.description && <p>{gift.description}</p>}<strong className="gift-cart-price">{fixedAmount ? formatBrlCents(gift.amount_cents) : 'Escolha o valor'}</strong>{!fixedAmount && <label className="gift-cart-custom-amount">Valor da contribuição (R$)<input type="number" min="0.01" step="0.01" inputMode="decimal" disabled={preview} value={customAmounts[gift.id] || ''} onChange={(event) => setCustomAmounts((current) => ({ ...current, [gift.id]: event.target.value }))} placeholder="Ex.: 50,00" /></label>}<button type="button" className="gift-cart-add" disabled={preview || !pixReady || inCart} onClick={() => addToCart(gift)}>{inCart ? 'No carrinho' : 'Adicionar ao carrinho'} <ShoppingCart size={15} /></button></div></article> })}</div>{cartError && <p className="admin-form-error gift-cart-error" role="alert">{cartError}</p>}{cart.length > 0 && <section className="gift-cart-summary" aria-labelledby="gift-cart-title"><div className="gift-cart-summary-heading"><div><span className="eyebrow">SUA ESCOLHA</span><h3 id="gift-cart-title">Carrinho de presentes</h3></div><span>{itemCount} {itemCount === 1 ? 'item' : 'itens'}</span></div><ul>{cart.map((item) => <li key={item.giftId}><div><strong>{item.title}</strong>{item.variable && <label>Valor por presente<input type="number" min="0.01" step="0.01" inputMode="decimal" value={item.amountCents ? (item.amountCents / 100).toFixed(2) : ''} onChange={(event) => updateCartItem(item.giftId, { amountCents: parseGiftAmountCents(event.target.value) || 0 })} /></label>}</div><div className="gift-cart-line-actions"><label>Qtd.<input type="number" min="1" max="20" step="1" value={item.quantity} onChange={(event) => updateCartItem(item.giftId, { quantity: Math.min(20, Math.max(1, Math.trunc(Number(event.target.value)) || 1)) })} /></label><strong>{formatBrlCents(item.amountCents * item.quantity)}</strong><button type="button" className="gift-cart-remove" onClick={() => removeFromCart(item.giftId)}>Remover</button></div></li>)}</ul><div className="gift-cart-total"><span>Total para transferir</span><strong>{formatBrlCents(totalCents)}</strong></div><p>O pagamento é feito pelo aplicativo do seu banco, direto para a conta dos noivos. O site não processa nem confirma a transferência.</p><button type="button" className="button-primary gift-cart-continue" disabled={!pixReady || totalCents <= 0} onClick={() => setShowPixPayment(true)}>Continuar para o Pix <ArrowRight size={15} /></button>{showPixPayment && pixReady && <div className="gift-cart-pix-payment"><span className="eyebrow">PAGAMENTO DIRETO AOS NOIVOS</span><h4>Transfira {formatBrlCents(totalCents)} via Pix</h4><p>Abra o aplicativo do seu banco, copie a chave abaixo e informe o valor total. Confira o titular antes de confirmar.</p>{pix.holderName && <strong className="gift-cart-holder">Titular: {pix.holderName}</strong>}<label>Chave Pix<input ref={pixInputRef} readOnly value={pix.key} onFocus={(event) => event.target.select()} /></label><button type="button" className="button-primary" onClick={() => { copyCartPixKey().catch(() => setCartError('Não foi possível copiar a chave. Selecione o campo e copie manualmente.')) }}>{copied ? 'Chave Pix copiada' : 'Copiar chave Pix'} <Copy size={15} /></button><button type="button" className="button-outline" onClick={() => setShowPixPayment(false)}>Voltar aos presentes</button></div>}</section>}</section>
-}
-
 function WeddingPixSection({ pix, title, preview = false, onCopy }) {
   return <section className="public-wedding-pix" id="pix"><span className="eyebrow">Um presente para celebrar</span><h2>{title || 'Um presente com carinho'}</h2><p>Se desejarem, vocês podem enviar um presente diretamente aos noivos. Copiem a chave e façam a transferência pelo aplicativo do próprio banco.</p>{pix.holderName && <p>Titular: {pix.holderName}</p>}<div className={preview ? 'public-wedding-pix-copy' : ''}><input readOnly aria-label={preview ? 'Prévia da chave Pix' : 'Chave Pix dos noivos'} value={pix.key} onFocus={(event) => event.target.select()} /><button className="button-primary" type="button" disabled={preview} onClick={onCopy}><Copy size={15} /> Copiar chave</button></div><small>A transferência é feita diretamente ao casal; a plataforma não processa pagamentos.</small></section>
 }
 
 function WeddingDisplayPage({ kind, href, weddingName, gifts, presentation, mediaUrl, imageAltTexts, pix, preview = false, onBack, onCopy }) {
-  return <section className="public-wedding-display-page"><a className="public-wedding-back-link" href={preview ? undefined : href} onClick={preview ? onBack : undefined}><ArrowLeft size={15} /> Voltar ao convite</a><span className="eyebrow">{kind === 'gifts' ? 'LISTA DO CASAMENTO' : 'UM PRESENTE DIRETO AOS NOIVOS'}</span><h1>{kind === 'gifts' ? 'Um carinho para ' : 'Um gesto de carinho para '}{weddingName}</h1>{kind === 'gifts' ? <WeddingGiftsSection gifts={gifts} presentation={presentation} mediaUrl={mediaUrl} imageAltTexts={imageAltTexts} pix={pix} preview={preview} /> : <WeddingPixSection pix={pix} preview={preview} onCopy={onCopy} />}</section>
+  return <section className="public-wedding-display-page"><a className="public-wedding-back-link" href={preview ? undefined : href} onClick={preview ? onBack : undefined}><ArrowLeft size={15} /> Voltar ao convite</a><span className="eyebrow">{kind === 'gifts' ? 'LISTA DO CASAMENTO' : 'UM PRESENTE DIRETO AOS NOIVOS'}</span><h1>{kind === 'gifts' ? 'Um carinho para ' : 'Um gesto de carinho para '}{weddingName}</h1>{kind === 'gifts' ? <PublicGiftList gifts={gifts} presentation={presentation} mediaUrl={mediaUrl} imageAltTexts={imageAltTexts} pix={pix} preview={preview} /> : <WeddingPixSection pix={pix} preview={preview} onCopy={onCopy} />}</section>
 }
 
 function InvitationPreviewWindow({ device, animationPreset, expanded = false, children }) {
@@ -2336,7 +2281,7 @@ function CouplePanel({ notify, confirmAction }) {
         added += 1
       }
       await refreshAfterConfirmedMutation(weddingId)
-      notify(`${added} presentes adicionados. Ajuste valores e descrições quando quiser.`)
+      notify(added === 1 ? 'Presente adicionado à lista.' : `${added} presentes adicionados. Ajuste valores e descrições quando quiser.`)
       return true
     } catch (cause) {
       if (added) await refreshAfterConfirmedMutation(weddingId)
@@ -4435,7 +4380,7 @@ function GuestPortal({ notify, setView }) {
       <section className={`role-card guest-pass-card${activeCoverUrl ? '' : ' guest-cover-no-photo'}`}><div className={`guest-invitation-cover guest-cover-${coverLayout}${coverComposition ? ` public-wedding-cover-composition-${coverComposition}` : ''}${activeCoverUrl ? '' : ' guest-cover-no-photo'}`} style={guestCoverStyle}>{invitation?.siteConfig?.coverVideoId && invitationMedia[invitation.siteConfig.coverVideoId] ? <video className="guest-cover-video" src={invitationMedia[invitation.siteConfig.coverVideoId]} poster={activeCoverUrl || undefined} autoPlay={autoplayCoverVideo} controls={!autoplayCoverVideo} muted loop playsInline aria-label="Vídeo de abertura dos noivos" /> : activeCoverUrl ? <img src={activeCoverUrl} alt={imageAltText(invitation.siteConfig, activeCoverId, "Foto do casal no convite")} style={coverImageStyle(invitation.siteConfig)} /> : <div className="guest-cover-placeholder"><Camera size={38} /><span>Escolham uma foto do casal no painel</span></div>}{invitation.siteConfig?.coverCarouselEnabled && coverGallery.length > 1 && <span className="guest-cover-count">Foto {coverIndex + 1} de {coverGallery.length}</span>}<div><span>CONVITE</span><h2>{invitation.wedding.partnerOneName} <i>&amp;</i> {invitation.wedding.partnerTwoName}</h2><p>{invitation.wedding.eventDate ? new Date(`${invitation.wedding.eventDate}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Data a confirmar'}{invitation.wedding.eventTime ? ` · ${invitation.wedding.eventTime}` : ''}</p></div></div><div className="role-card-heading"><span className="eyebrow">Convite de {invitation.guest.name}</span></div><div className="guest-pass-details"><span><Users size={16} /> Limite total do convite: {invitation.guest.partySize} {invitation.guest.partySize === 1 ? 'pessoa' : 'pessoas'}, incluindo você</span></div><p className="team-access-note">Acompanhantes solicitados só ficam confirmados depois da aprovação dos noivos. Cada acompanhante aprovado recebe seu próprio QR code.</p>{invitation.siteConfig && <p className="guest-cover-message">{invitation.siteConfig.coverMessages?.[invitation.siteConfig.language] || invitation.siteConfig.coverMessages?.['pt-BR']}</p>}<div className="guest-invitation-actions">{showRsvp && <button type="button" className="button-primary guest-action-main" onClick={() => { setFocusRsvp(true); setSiteOpen(true) }}><span>Confirmar presença</span><Check size={16} /></button>}<button type="button" className="button-outline guest-action-secondary guest-action-details" onClick={() => setSiteOpen(true)}><span>Ver detalhes do casamento</span><ArrowRight size={16} /></button>{showGifts && <button type="button" className="button-outline guest-action-secondary" onClick={() => { setFocusGifts(giftDisplayMode === 'inline'); setGuestPage(giftDisplayMode === 'page' ? 'gifts' : ''); setSiteOpen(true) }}><span>{giftDisplayMode === 'page' ? 'Ver lista de presentes' : 'Lista de presentes'}</span> <Gift size={15} /></button>}{showPix && <button type="button" className="button-outline guest-action-secondary" onClick={() => { setFocusPix(pixDisplayMode === 'inline'); setGuestPage(pixDisplayMode === 'page' ? 'pix' : ''); setSiteOpen(true) }}><span>{pixDisplayMode === 'page' ? 'Presentear via Pix' : 'Contribuir via Pix'}</span> <Wallet size={15} /></button>}</div></section>
       <InvitationWallet token={token} wallets={invitation.wallets} guestName={invitation.guest.name} />
       {siteOpen && <div className="guest-full-site-heading"><div><span className="eyebrow">SITE DO CASAMENTO</span><h2>{guestPage === 'gifts' ? 'Lista de presentes' : guestPage === 'pix' ? 'Presentear via Pix' : 'Informações para celebrar com vocês'}</h2></div><button type="button" className="button-outline" onClick={() => { if (guestPage) { setGuestPage(''); return } setSiteOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>{guestPage ? 'Voltar ao site' : 'Voltar ao convite'}</button></div>}
-      {siteOpen && guestPage && <section className="guest-invitation-content guest-invitation-subpage">{guestPage === 'gifts' ? <WeddingGiftsSection gifts={publicGifts} presentation={invitation.siteConfig.giftPresentation || {}} mediaUrl={(id) => invitationMedia[id] || ''} imageAltTexts={invitation.siteConfig.imageAltTexts} pix={invitation.siteConfig.pix} id="guest-site-gifts" /> : <WeddingPixSection pix={invitation.siteConfig.pix} onCopy={copyPixKey} />}</section>}
+      {siteOpen && guestPage && <section className="guest-invitation-content guest-invitation-subpage">{guestPage === 'gifts' ? <PublicGiftList gifts={publicGifts} presentation={invitation.siteConfig.giftPresentation || {}} mediaUrl={(id) => invitationMedia[id] || ''} imageAltTexts={invitation.siteConfig.imageAltTexts} pix={invitation.siteConfig.pix} id="guest-site-gifts" /> : <WeddingPixSection pix={invitation.siteConfig.pix} onCopy={copyPixKey} />}</section>}
       {siteOpen && !guestPage && <>
       {siteOpen && hasMoreInvitationContent && <div className="guest-invitation-content">
         {invitation.siteConfig?.enabledSections?.includes('Nossa história') && (invitation.siteConfig.storyMessages?.[invitation.siteConfig.language] || invitation.siteConfig.storyMessages?.['pt-BR']) && <section className="guest-story-section"><span className="eyebrow">NOSSA HISTÓRIA</span><p>{invitation.siteConfig.storyMessages?.[invitation.siteConfig.language] || invitation.siteConfig.storyMessages?.['pt-BR']}</p></section>}
@@ -4449,7 +4394,7 @@ function GuestPortal({ notify, setView }) {
       {siteOpen && showRsvp && <section id="guest-site-rsvp" className="guest-site-events"><span className="eyebrow">EVENTOS E CONFIRMAÇÃO</span>{invitation.events.length ? invitation.events.map((event, index) => <InvitationEventCard key={event.id} event={event} timezone={invitation.wedding.timezone} initialOpen={index === 0} maxPartySize={maxInvitedCompanions} onSubmit={saveRsvp} />) : <section className="role-card"><p>Os detalhes dos eventos ainda não foram publicados.</p></section>}</section>}
       {siteOpen && showRsvp && <GuestCompanionManager token={token} events={invitation.events} partySize={invitation.guest.partySize} notify={notify} />}
       {siteOpen && publicSections.includes('Galeria de fotos') && siteGallery.length > 0 && <section className="guest-story-section guest-site-gallery-public"><span className="eyebrow">FOTOS DO CASAL</span><div>{siteGallery.map((id) => invitationMedia[id] && <img key={id} src={invitationMedia[id]} alt={imageAltText(invitation.siteConfig, id, "Foto do casal")} />)}</div></section>}
-      {siteOpen && showGifts && (giftDisplayMode === 'inline' ? <WeddingGiftsSection gifts={publicGifts} presentation={invitation.siteConfig.giftPresentation || {}} mediaUrl={(id) => invitationMedia[id] || ''} imageAltTexts={invitation.siteConfig.imageAltTexts} pix={invitation.siteConfig.pix} title="Um carinho para os noivos" id="guest-site-gifts" /> : <section className="public-wedding-display-cta"><span className="eyebrow">LISTA DE PRESENTES</span><h2>Um carinho para os noivos</h2><button className="button-primary" type="button" onClick={() => setGuestPage('gifts')}>Ver lista de presentes <ArrowRight size={15} /></button></section>)}
+      {siteOpen && showGifts && (giftDisplayMode === 'inline' ? <PublicGiftList gifts={publicGifts} presentation={invitation.siteConfig.giftPresentation || {}} mediaUrl={(id) => invitationMedia[id] || ''} imageAltTexts={invitation.siteConfig.imageAltTexts} pix={invitation.siteConfig.pix} title="Um carinho para os noivos" id="guest-site-gifts" /> : <section className="public-wedding-display-cta"><span className="eyebrow">LISTA DE PRESENTES</span><h2>Um carinho para os noivos</h2><button className="button-primary" type="button" onClick={() => setGuestPage('gifts')}>Ver lista de presentes <ArrowRight size={15} /></button></section>)}
       {siteOpen && showPix && (pixDisplayMode === 'inline' ? <section id="guest-site-pix" className="guest-site-pix"><span className="eyebrow">PRESENTE DIRETO AOS NOIVOS</span><h2>Pix direto, sem intermediação</h2><p>Copie a chave e transfira pelo aplicativo do seu banco. Se escolheu um item com valor sugerido, digite esse valor no banco e confira o nome do titular antes de confirmar. A plataforma não recebe nem registra a transferência.</p>{invitation.siteConfig.pix.holderName && <p className="guest-pix-holder">Titular: {invitation.siteConfig.pix.holderName}</p>}<div className="guest-pix-copy-row"><input readOnly aria-label="Chave Pix dos noivos" value={invitation.siteConfig.pix.key} onFocus={(event) => event.target.select()} /><button type="button" className="button-primary" onClick={copyPixKey}><Copy size={15} /> Copiar chave</button></div></section> : <section className="public-wedding-display-cta"><span className="eyebrow">UM PRESENTE COM CARINHO</span><h2>Se desejarem, presenteiem os noivos via Pix.</h2><button className="button-primary" type="button" onClick={() => setGuestPage('pix')}>Presentear via Pix <ArrowRight size={15} /></button></section>)}
       </>}
     </>}
