@@ -52,6 +52,8 @@
 
 @media (max-width: 700px) {
   .couple-role-page .role-header { gap: 8px; }
+  .couple-role-page .role-header .role-brand { flex: 0 0 auto; min-width: 0; }
+  .couple-role-page .role-header .role-brand strong { display: none; }
   .couple-role-page .role-header .couple-header-actions { min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; overflow: visible; gap: 2px; justify-content: flex-end !important; }
   .couple-role-page .role-header .couple-header-actions .button-outline { flex: 0 1 auto; min-width: 44px; min-height: 44px; padding: 0 6px; border: 0; background: transparent; font-size: 12.5px; line-height: 1.2; white-space: normal; text-align: center; }
   .couple-role-page .role-main { gap: 10px; padding-top: 10px; }
