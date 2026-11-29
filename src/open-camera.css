@@ -17,15 +17,23 @@
 .open-camera footer { color: #6d726b; font-size: 13px; text-align: center; }
 .open-camera footer a { display: inline-flex; min-height: 44px; align-items: center; color: inherit; }
 
-.camera-qr-card { display: grid; gap: 12px; justify-items: start; }
-.camera-qr-card > p { margin: 0; }
-.camera-qr-ready { width: 100%; display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 18px; align-items: start; }
-.camera-qr-ready img { width: 100%; height: auto; border: 1px solid #e3ded3; border-radius: 12px; }
-.camera-qr-ready > div { display: grid; gap: 10px; justify-items: stretch; max-width: 340px; }
-.camera-qr-ready :is(a, button) { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
-.camera-qr-ready p { margin: 0; }
+.couple-role-page.couple-role-page .camera-qr-card { display: flex; align-items: center; gap: 18px; padding: 16px; }
+.camera-qr-poster { width: 132px; flex: none; align-self: flex-start; height: auto; aspect-ratio: 1748 / 2480; border: 1px solid #e3ded3; border-radius: 10px; object-fit: contain; }
+span.camera-qr-poster { display: grid; place-items: center; padding: 8px; text-align: center; font-size: 12px; }
+.camera-qr-body { min-width: 0; flex: 1; display: grid; gap: 8px; justify-items: start; }
+.couple-role-page.couple-role-page .camera-qr-card h2 { margin: 0; font-family: 'DM Sans', system-ui, sans-serif; font-size: 18px; font-weight: 700; line-height: 1.25; }
+.couple-role-page.couple-role-page .camera-qr-card p { margin: 0; font-size: 14px; line-height: 1.45; }
+.camera-qr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.couple-role-page.couple-role-page .camera-qr-actions > :is(a, button) { width: auto; min-height: 44px; margin: 0; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 13.5px; text-decoration: none; }
 @media (max-width: 700px) {
-  .camera-qr-ready { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-  .camera-qr-ready img { max-width: 230px; }
-  .camera-qr-ready > div { width: 100%; max-width: none; }
+  .couple-role-page.couple-role-page .camera-qr-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px 12px; padding: 12px; }
+  .camera-qr-poster { width: 92px; grid-row: span 2; }
+  .camera-qr-body { display: contents; }
+  .camera-qr-body > h2 { grid-column: 2; align-self: end; }
+  .camera-qr-body > p { grid-column: 2; }
+  .camera-qr-body > :is(.camera-qr-actions, .admin-form-error) { grid-column: 1 / -1; }
+  .camera-qr-card:not(:has(.camera-qr-poster)) .camera-qr-body > * { grid-column: 1 / -1; }
+  .camera-qr-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .camera-qr-actions > :first-child { grid-column: 1 / -1; }
+  .couple-role-page.couple-role-page .camera-qr-actions > :is(a, button) { width: 100%; }
 }

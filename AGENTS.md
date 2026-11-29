@@ -691,6 +691,7 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 - O dono pediu um QR code que os noivos imprimem e deixam no casamento. O convidado abre `/fotos`, autoriza o envio, passa pelo Turnstile (ação `camera`) e envia fotos ao álbum privado do painel, sem convite individual. Nada é exibido publicamente.
 - O código é um token aleatório no fragmento do endereço, guardado como hash e cifrado em `open_camera_links`. Gerar um novo invalida o anterior e as sessões abertas. Só funciona com a câmera ativada no convite publicado.
 - Limites: o limite total do álbum escolhido pelo casal vale para os dois caminhos, 40 fotos por sessão de 24 horas e limite de abertura de sessões por rede.
+- A arte impressa usa foto de capa, paleta e letras do convite publicado, em A5. O cartão do painel é compacto, com miniatura.
 - Migration `0024_open_camera.sql`. A próxima deve usar o prefixo `0025`. Aplicar no D1 de produção antes de publicar o código.
 
 ## 30. Lista de presentes com listas prontas, 29/11/2026
