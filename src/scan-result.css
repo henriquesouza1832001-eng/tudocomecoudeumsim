@@ -1,0 +1,17 @@
+.scan-result { position: fixed; inset: 0; z-index: 200; padding: max(24px, env(safe-area-inset-top, 0px)) 20px max(24px, env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; overflow: auto; color: #fff; font-family: 'DM Sans', system-ui, sans-serif; text-align: center; }
+.scan-result-checking { background: #263b31; }
+.scan-result-ok { background: #1f7a4d; }
+.scan-result-repeat { background: #f2c14e; color: #2b2000; }
+.scan-result-blocked { background: #8a2f35; }
+.scan-result .scan-result-icon { width: 116px; height: 116px; display: grid; place-items: center; border: 5px solid currentColor; border-radius: 50%; }
+.scan-result p { max-width: 420px; margin: 0; color: inherit; font-family: 'DM Sans', system-ui, sans-serif; }
+.scan-result .scan-result-title { font-size: 32px; font-weight: 700; line-height: 1.15; }
+.scan-result .scan-result-name { font-size: 26px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.scan-result .scan-result-detail { font-size: 17px; line-height: 1.45; }
+.scan-result-actions { width: min(420px, 100%); margin-top: 14px; display: grid; gap: 10px; }
+.scan-result-actions button { min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 999px; background: #fff; color: #1f1c18; font: 700 17px 'DM Sans', system-ui, sans-serif; cursor: pointer; }
+.scan-result-actions button.scan-result-close { min-height: 48px; border: 2px solid currentColor; background: transparent; color: inherit; font-size: 15px; }
+.scan-result button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+.staff-checkin-portal.staff-checkin-portal.staff-checkin-portal .staff-roster-search .search-field input[type="search"] { min-height: 44px; border: 0 !important; border-radius: 0; background: transparent; box-shadow: none; }
+.staff-checkin-portal.staff-checkin-portal .checkin-toggle { min-height: 46px; border: 1px solid #c9d1c6; border-radius: 999px; background: #fff; font-weight: 700; }

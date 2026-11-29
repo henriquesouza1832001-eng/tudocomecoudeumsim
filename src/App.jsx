@@ -14,6 +14,8 @@ import './panel-type.css'
 import HomeDashboard from './HomeDashboard.jsx'
 import PanelBackdrop, { useCoverPhoto } from './PanelBackdrop.jsx'
 import OpenCamera from './OpenCamera.jsx'
+import ScanResult, { scanApproved, scanOutcome } from './ScanResult.jsx'
+import { checkinMoment } from './checkin-time.js'
 import GuestPass, { GuestEntryCard, usePassQr } from './GuestPass.jsx'
 import CameraQrCard from './CameraQrCard.jsx'
 import PublicGiftList from './PublicGiftList.jsx'
@@ -4815,6 +4817,8 @@ function GodparentPortal({ notify }) {
   </RoleFrame>
 }
 function EventStaffPanel({ notify }) {
+  const [scanResult, setScanResult] = useState(null)
+  const [scanning, setScanning] = useState(false)
   const [stage, setStage] = useState('checking')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -5125,7 +5129,7 @@ function EventStaffPanel({ notify }) {
       const response = await fetch(`/api/staff/events/${selectedEvent}/checkins`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guestId }) })
       if (!response.ok) throw new Error(response.status === 409 ? 'Este convite ja teve a entrada registrada.' : 'Nao foi possivel registrar a entrada.')
       await loadEventGuests(selectedEvent)
-      notify('Entrada registrada no D1')
+      setScanResult(scanApproved(guests.find((item) => item.id === guestId)?.name || ''))
     } catch (cause) {
       if (!(cause instanceof TypeError)) {
         setError(friendlyErrorMessage(cause))
@@ -5138,7 +5142,7 @@ function EventStaffPanel({ notify }) {
         if (!guest || guest.checked_in_at) throw new Error('Este convite ja aparece como registrado neste dispositivo.')
         await queueOfflineCheckin({ id: crypto.randomUUID(), guestId })
         setGuests((current) => current.map((item) => item.id === guestId ? { ...item, checked_in_at: new Date().toISOString(), offline_pending: true } : item))
-        notify(`Entrada salva offline: ${guest.name}`)
+        setScanResult(scanApproved(guest.name, { offline: true }))
       } catch (offlineError) {
         setError(friendlyErrorMessage(offlineError, 'Nao foi possivel guardar a entrada offline.'))
       }
@@ -5147,20 +5151,35 @@ function EventStaffPanel({ notify }) {
     }
   }
 
+  const closeScanResult = () => setScanResult(null)
+  const readNextInvitation = () => { setScanResult(null); setError(''); setScannerOpen(true) }
+
   async function queueScannedInvitation(token) {
     const tokenHash = await hashInvitationToken(token)
     const guest = offlineRoster.find((item) => item.access_token_hash === tokenHash)
-    if (!guest) throw new Error('Convite nao encontrado na lista offline deste evento.')
-    if (guest.rsvp_status === 'declined') throw new Error('Este convite foi recusado para este evento.')
-    if (guest.checked_in_at || guests.some((item) => item.id === guest.id && item.checked_in_at)) throw new Error('Este convite ja teve a entrada registrada neste dispositivo.')
+    if (!guest) {
+      setScanResult(scanOutcome('invitation_not_found'))
+      return
+    }
+    if (guest.rsvp_status === 'declined') {
+      setScanResult(scanOutcome('invitation_declined', { name: guest.name }))
+      return
+    }
+    const previous = guests.find((item) => item.id === guest.id && item.checked_in_at)
+    if (guest.checked_in_at || previous) {
+      setScanResult(scanOutcome('already_checked_in', { name: guest.name, checkedInAt: previous?.checked_in_at || guest.checked_in_at }))
+      return
+    }
     await queueOfflineCheckin({ id: crypto.randomUUID(), guestId: guest.id })
     setGuests((current) => current.map((item) => item.id === guest.id ? { ...item, checked_in_at: new Date().toISOString(), offline_pending: true } : item))
-    notify(`Entrada salva offline: ${guest.name} · ${pluralize(guest.party_size, 'pessoa', 'pessoas')}`)
+    setScanResult(scanApproved(guest.name, { people: guest.party_size, offline: true }))
   }
 
   async function scanInvitation(value) {
     setScannerOpen(false)
+    setScanResult(null)
     setBusy(true)
+    setScanning(true)
     setError('')
     try {
       let token = value
@@ -5170,7 +5189,10 @@ function EventStaffPanel({ notify }) {
       } catch {
         token = value.match(/^([A-Za-z0-9_-]{40,60})$/)?.[1] || ''
       }
-      if (!token) throw new Error('Este QR code nao e um convite valido.')
+      if (!token) {
+        setScanResult(scanOutcome('invalid_invitation'))
+        return
+      }
       if (!navigator.onLine) {
         await queueScannedInvitation(token)
         return
@@ -5178,9 +5200,12 @@ function EventStaffPanel({ notify }) {
       try {
         const response = await fetch(`/api/staff/events/${selectedEvent}/scan`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) })
         const result = await response.json()
-        if (!response.ok) throw new Error(result.error === 'already_checked_in' ? `Entrada já realizada${result.checkedInAt ? ` em ${new Date(result.checkedInAt).toLocaleString('pt-BR')}` : ''}.` : result.error === 'invitation_declined' ? 'Entrada não autorizada: este convite foi recusado para o evento.' : result.error === 'invitation_not_confirmed' ? 'Entrada não autorizada: a presença ainda não foi confirmada pelos noivos.' : result.error === 'invitation_not_found' ? 'Entrada não autorizada: credencial inválida, revogada ou sem permissão para este evento.' : 'Não foi possível registrar a entrada.')
-        await loadEventGuests(selectedEvent)
-        notify(`Entrada autorizada: ${result.guest.name}`)
+        if (!response.ok) {
+          setScanResult(scanOutcome(result.error, { name: result.guest?.name, checkedInAt: result.checkedInAt }))
+          return
+        }
+        setScanResult(scanApproved(result.guest.name, { people: result.guest.partySize }))
+        await loadEventGuests(selectedEvent).catch(() => {})
       } catch (cause) {
         if (!(cause instanceof TypeError)) throw cause
         await queueScannedInvitation(token)
@@ -5189,6 +5214,7 @@ function EventStaffPanel({ notify }) {
       setError(friendlyErrorMessage(cause))
     } finally {
       setBusy(false)
+      setScanning(false)
     }
   }
   if (stage !== 'ready') return <RoleFrame icon={ListChecks} eyebrow="EQUIPE DO EVENTO" title="Acesso ao evento." description="Entre com o e-mail e a senha da conta atribuída pelos noivos." secure>
@@ -5203,8 +5229,9 @@ function EventStaffPanel({ notify }) {
     {!events.length && <p className="buffet-empty">Nenhum evento foi atribuído a esta conta.</p>}
     {currentEvent && <>
       {checkinAllowed && <div className="role-stat-grid"><div className="role-stat"><span>Total de pessoas esperadas</span><strong>{peopleCount}</strong></div><div className="role-stat"><span>Já entraram</span><strong>{arrivedCount}</strong></div><div className="role-stat"><span>Ainda aguardados</span><strong>{Math.max(0, peopleCount - arrivedCount)}</strong></div></div>}
-      {checkinAllowed && <section className="role-card staff-scanner-card"><div className="role-card-heading"><div><span className="eyebrow">LEITOR DO EVENTO</span><h2>Entrada por QR code</h2></div><QrCode size={20} /></div>{scannerOpen ? <QrCamera onDecode={scanInvitation} onError={(message) => { setError(message); setScannerOpen(false) }} /> : <button className="button-primary" disabled={busy} onClick={() => { setError(''); setScannerOpen(true) }}><Camera size={16} /> Escanear QR Code</button>}<p>O QR é validado no servidor, limitado a este evento e registrado uma única vez.</p></section>}
-      <section className="role-card staff-list-card print-list"><div className="role-card-heading"><div><span className="eyebrow">{eventDate}</span><h2>{currentEvent.name}</h2></div><button className="button-outline print-button" onClick={() => printReport('list')}><Printer size={15} /> Exportar lista em PDF</button></div><div className="staff-roster-search"><label htmlFor="staff-guest-search">Buscar convidado</label><div className="search-field"><Search size={18} /><input id="staff-guest-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Digite o nome" /></div></div><div className="staff-guest-list">{(printMode === 'list' ? guests : visibleGuests).map((guest) => <div className="staff-guest-row" key={guest.id}><div className="staff-guest-copy"><strong>{guest.name}</strong>{checkinAllowed && <small>{guest.checked_in_at ? `Entrou às ${new Date(guest.checked_in_at).toLocaleString('pt-BR')}` : 'Presença confirmada'}</small>}</div>{checkinAllowed && (guest.checked_in_at ? <span className="status-pill confirmed"><i /> Entrou</span> : <><span className="status-pill waiting"><i /> Aguardando</span><button className="checkin-toggle" disabled={busy} onClick={() => checkIn(guest.id)}>Registrar entrada</button></>)}</div>)}{!visibleGuests.length && query && <p className="buffet-empty">Nenhum convidado encontrado com esse nome.</p>}{!guests.length && <p className="buffet-empty">Nenhuma presença confirmada para este evento.</p>}</div>{checkinAllowed && walkIns.map((guest) => <div className="staff-guest-row walkin-entry" key={guest.id}><div className="staff-guest-copy"><strong>{guest.name} <span>Entrada manual</span></strong><small>{guest.checked_in_at ? new Date(guest.checked_in_at).toLocaleString('pt-BR') : 'Agora'}</small></div><span className="status-pill confirmed"><i /> Entrou</span></div>)}</section>
+      {checkinAllowed && <section className="role-card staff-scanner-card"><div className="role-card-heading"><div><span className="eyebrow">LEITOR DO EVENTO</span><h2>Entrada por QR code</h2></div><QrCode size={20} /></div>{scannerOpen ? <QrCamera onDecode={scanInvitation} onError={(message) => { setError(message); setScannerOpen(false) }} /> : <button className="button-primary" disabled={busy} onClick={() => { setError(''); setScannerOpen(true) }}><Camera size={16} /> Escanear QR Code</button>}<p>Ao ler, a entrada é registrada na hora e aparece uma tela grande com o resultado: verde libera, amarelo já entrou, vermelho não libera.</p></section>}
+      {checkinAllowed && <ScanResult result={scanResult} checking={scanning} onNext={readNextInvitation} onClose={closeScanResult} />}
+      <section className="role-card staff-list-card print-list"><div className="role-card-heading"><div><span className="eyebrow">{eventDate}</span><h2>{currentEvent.name}</h2></div><button className="button-outline print-button" onClick={() => printReport('list')}><Printer size={15} /> Exportar lista em PDF</button></div><div className="staff-roster-search"><label htmlFor="staff-guest-search">Buscar convidado</label><div className="search-field"><Search size={18} /><input id="staff-guest-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Digite o nome" /></div></div><div className="staff-guest-list">{(printMode === 'list' ? guests : visibleGuests).map((guest) => <div className="staff-guest-row" key={guest.id}><div className="staff-guest-copy"><strong>{guest.name}</strong>{checkinAllowed && <small>{guest.checked_in_at ? `Entrou em ${checkinMoment(guest.checked_in_at)}` : 'Presença confirmada'}</small>}</div>{checkinAllowed && (guest.checked_in_at ? <span className="status-pill confirmed"><i /> Entrou</span> : <><span className="status-pill waiting"><i /> Aguardando</span><button className="checkin-toggle" disabled={busy} onClick={() => checkIn(guest.id)}>Registrar entrada</button></>)}</div>)}{!visibleGuests.length && query && <p className="buffet-empty">Nenhum convidado encontrado com esse nome.</p>}{!guests.length && <p className="buffet-empty">Nenhuma presença confirmada para este evento.</p>}</div>{checkinAllowed && walkIns.map((guest) => <div className="staff-guest-row walkin-entry" key={guest.id}><div className="staff-guest-copy"><strong>{guest.name} <span>Entrada manual</span></strong><small>{guest.checked_in_at ? checkinMoment(guest.checked_in_at) : 'Agora'}</small></div><span className="status-pill confirmed"><i /> Entrou</span></div>)}</section>
       {checkinAllowed && <section className="role-card walkin-staff-card"><div><span className="eyebrow">CHEGADA SEM QR CODE</span><h2>Adicionar convidado de última hora</h2><p>O total de pessoas é atualizado para o buffet.</p></div><form className="walkin-form staff-walkin-form" onSubmit={addWalkIn}><label>Nome<input value={walkInName} onChange={(event) => setWalkInName(event.target.value)} maxLength="160" required placeholder="Nome completo" /></label><label>Pessoas<input type="number" min="1" max="20" value={walkInParty} onChange={(event) => setWalkInParty(event.target.value)} required /></label><label>Restrição alimentar<input value={walkInDietaryNotes} onChange={(event) => setWalkInDietaryNotes(event.target.value)} maxLength="1000" placeholder="Opcional" /></label><button className="button-primary" type="submit" disabled={busy}>Adicionar <Check size={15} /></button></form></section>}
     </>}
   </RoleFrame>

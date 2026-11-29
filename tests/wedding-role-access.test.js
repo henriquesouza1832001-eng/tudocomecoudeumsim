@@ -387,9 +387,9 @@ test('entry QR scan rejects an unconfirmed or previously used invitation', async
     },
   })
   assert.equal(unconfirmed.status, 409)
-  assert.deepEqual(await unconfirmed.json(), { error: 'invitation_not_confirmed' })
+  assert.deepEqual(await unconfirmed.json(), { error: 'invitation_not_confirmed', guest: { name: 'Convidada' } })
   assert.equal(duplicate.status, 409)
-  assert.deepEqual(await duplicate.json(), { error: 'already_checked_in', checkedInAt: '2026-10-18 12:00:00' })
+  assert.deepEqual(await duplicate.json(), { error: 'already_checked_in', checkedInAt: '2026-10-18 12:00:00', guest: { name: 'Convidada' } })
 })
 
 test('only check-in staff can record last-minute attendees', async () => {

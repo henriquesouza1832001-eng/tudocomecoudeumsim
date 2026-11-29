@@ -726,3 +726,7 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 
 - O QR individual abre `/passe#convite/<token>` no domínio principal: nome, situação da presença por evento, entrada já registrada e hora ao vivo. Equipe de entrada com sessão ativa registra a entrada ali; o leitor em `/equipe` continua sendo o caminho que impede duplicidade e funciona sem internet, e aceita os QR antigos.
 - O convite individual de quem confirmou mostra o próprio QR no topo, inclusive para acompanhantes aprovados.
+
+## 36. Resultado da leitura na entrada, 29/11/2026
+
+- Pedido do dono: toda leitura ou registro manual abre uma tela cheia (verde libera, amarelo já entrou, vermelho não libera) com o nome, e só fecha no toque. O registro continua automático na leitura. Horários de entrada vêm do D1 em UTC e são exibidos no horário local por `src/checkin-time.js`.

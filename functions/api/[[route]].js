@@ -3583,17 +3583,16 @@ app.post('/api/staff/events/:eventId/scan', requireSession, async (context) => {
   if (!guest) return jsonError(context, 404, 'invitation_not_found')
   const visibleGuest = await staffCanSeeGuest(context, eventId, assignment.wedding_id, guest.id)
   if (!visibleGuest) return jsonError(context, 404, 'invitation_not_found')
-  if (guest.rsvp_status === 'declined') return jsonError(context, 409, 'invitation_declined')
-  if (guest.rsvp_status !== 'confirmed') return jsonError(context, 409, 'invitation_not_confirmed')
+  if (guest.rsvp_status !== 'confirmed') return context.json({ error: guest.rsvp_status === 'declined' ? 'invitation_declined' : 'invitation_not_confirmed', guest: { name: guest.name } }, 409, { 'Cache-Control': 'no-store' })
   const existing = await context.env.DB.prepare('SELECT checked_in_at FROM check_ins WHERE wedding_id = ? AND event_id = ? AND guest_id = ?').bind(assignment.wedding_id, eventId, guest.id).first()
-  if (existing) return context.json({ error: 'already_checked_in', checkedInAt: existing.checked_in_at }, 409, { 'Cache-Control': 'no-store' })
+  if (existing) return context.json({ error: 'already_checked_in', checkedInAt: existing.checked_in_at, guest: { name: guest.name } }, 409, { 'Cache-Control': 'no-store' })
   const id = crypto.randomUUID()
   try {
     await context.env.DB.prepare('INSERT INTO check_ins (id, wedding_id, event_id, guest_id, checked_in_by) VALUES (?, ?, ?, ?, ?)')
       .bind(id, assignment.wedding_id, eventId, guest.id, context.get('session').account_id).run()
   } catch {
     const previous = await context.env.DB.prepare('SELECT checked_in_at FROM check_ins WHERE wedding_id = ? AND event_id = ? AND guest_id = ?').bind(assignment.wedding_id, eventId, guest.id).first()
-    return context.json({ error: 'already_checked_in', checkedInAt: previous?.checked_in_at || null }, 409, { 'Cache-Control': 'no-store' })
+    return context.json({ error: 'already_checked_in', checkedInAt: previous?.checked_in_at || null, guest: { name: guest.name } }, 409, { 'Cache-Control': 'no-store' })
   }
   return context.json({ id, checkedIn: true, guest: { id: guest.id, name: guest.name, partySize: 1 } }, 201)
 })

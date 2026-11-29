@@ -3,6 +3,7 @@ import QRCode from 'qrcode'
 import { Check, Clock, Download, X } from 'lucide-react'
 import { PRODUCT_BASE_URL } from './product-config.js'
 import { weddingSlug } from './wedding-host.js'
+import { checkinClock } from './checkin-time.js'
 import './guest-pass.css'
 
 export function guestPassUrl(token) {
@@ -88,8 +89,6 @@ export default function GuestPass() {
     }
   }
 
-  const time = (value) => new Date(`${String(value).replace(' ', 'T')}${/Z|[+-]\d\d:\d\d$/.test(value) ? '' : 'Z'}`).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-
   return <main className="guest-pass">
     <section className="guest-pass-card-view">
       <p className="guest-pass-title">Conferência de entrada</p>
@@ -99,7 +98,7 @@ export default function GuestPass() {
         <h1>{pass.name}</h1>
         <p>Casamento de {pass.couple}</p>
         {pass.events.length ? pass.events.map((event) => {
-          const [tone, label, Icon] = event.checkedInAt ? ['wait', `Já entrou às ${time(event.checkedInAt)}`, Clock] : STATUS[event.status] || STATUS.pending
+          const [tone, label, Icon] = event.checkedInAt ? ['wait', `Já entrou às ${checkinClock(event.checkedInAt)}`, Clock] : STATUS[event.status] || STATUS.pending
           return <article key={event.id}>
             <p className={`guest-pass-banner guest-pass-${tone}`}><Icon size={26} aria-hidden="true" /> {label}</p>
             <strong>{event.name}</strong>
