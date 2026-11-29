@@ -1,0 +1,143 @@
+#inicio.public-wedding-cover[class*='public-wedding-cover-align-'] > .public-wedding-cover-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: var(--cover-copy-align, flex-start) !important;
+  justify-content: var(--cover-copy-justify, center) !important;
+  text-align: var(--cover-text-align, left) !important;
+}
+
+#inicio.public-wedding-cover[class*='public-wedding-cover-align-'] > .public-wedding-cover-copy > * {
+  margin-right: 0 !important;
+  margin-left: 0 !important;
+  text-align: var(--cover-text-align, left) !important;
+}
+
+#inicio.public-wedding-cover[class*='public-wedding-cover-align-'] > .public-wedding-cover-copy h1 {
+  align-items: var(--cover-copy-align, flex-start) !important;
+}
+
+#inicio.public-wedding-cover[class*='public-wedding-cover-align-'] > .public-wedding-cover-copy h1 > * {
+  text-align: var(--cover-text-align, left) !important;
+}
+
+@media (min-width: 701px) {
+  #inicio.public-wedding-cover[class*='public-wedding-cover-align-'] > .public-wedding-cover-copy {
+    align-self: stretch !important;
+  }
+
+  #inicio.public-wedding-cover[class*='public-wedding-cover-align-']:not(.public-wedding-cover-composition-side):not(.public-wedding-cover-split) > .public-wedding-cover-copy {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    justify-self: stretch !important;
+    padding: clamp(32px, 5vw, 72px) clamp(24px, 7vw, 120px) !important;
+  }
+
+  #inicio.public-wedding-cover[class*='public-wedding-cover-align-']:is(.public-wedding-cover-composition-side, .public-wedding-cover-full, .public-wedding-cover-split, .public-wedding-cover-arch) > .public-wedding-cover-copy {
+    min-height: clamp(640px, 66vw, 760px) !important;
+  }
+
+  #inicio.public-wedding-cover[class*='public-wedding-cover-align-'].public-wedding-cover-composition-editorial > .public-wedding-cover-copy {
+    min-height: clamp(580px, 54vw, 660px) !important;
+  }
+}
+
+@media (max-width: 700px) {
+  #inicio.public-wedding-cover[class*='public-wedding-cover-align-'] { display: flex !important; flex-direction: column !important; align-items: stretch !important; height: auto !important; min-height: 0 !important; max-height: none !important; }
+  #inicio.public-wedding-cover[class*='public-wedding-cover-align-'] > .public-wedding-cover-media { position: relative !important; inset: auto !important; order: 0; width: 100% !important; margin: 0 !important; }
+  #inicio.public-wedding-cover[class*='public-wedding-cover-align-'] > .public-wedding-cover-copy { position: relative !important; inset: auto !important; order: 1; width: 100% !important; max-width: none !important; height: auto !important; min-height: 0 !important; margin: -58px 0 0 !important; padding: 0 22px 30px !important; }
+  #inicio.public-wedding-cover[class*='public-wedding-cover-align-'].public-wedding-cover-position-top > .public-wedding-cover-copy { order: -1; margin: 0 !important; padding: 28px 22px 24px !important; }
+  #inicio.public-wedding-cover[class*='public-wedding-cover-align-'].public-wedding-cover-position-bottom > .public-wedding-cover-copy { margin: 0 !important; padding-top: 18px !important; }
+  #inicio.public-wedding-cover[class*='public-wedding-cover-align-'] > .public-wedding-cover-copy h1 { flex-direction: row !important; flex-wrap: wrap; align-items: baseline !important; justify-content: var(--cover-copy-align, flex-start) !important; }
+}
+
+.invitation-preview-frame.device-mobile #inicio.public-wedding-cover[class*='public-wedding-cover-align-'] { display: flex !important; flex-direction: column !important; align-items: stretch !important; height: auto !important; min-height: 0 !important; max-height: none !important; }
+.invitation-preview-frame.device-mobile #inicio.public-wedding-cover[class*='public-wedding-cover-align-'] > .public-wedding-cover-media { position: relative !important; inset: auto !important; order: 0; width: 100% !important; margin: 0 !important; }
+.invitation-preview-frame.device-mobile #inicio.public-wedding-cover[class*='public-wedding-cover-align-'] > .public-wedding-cover-copy { position: relative !important; inset: auto !important; order: 1; width: 100% !important; max-width: none !important; height: auto !important; min-height: 0 !important; margin: -58px 0 0 !important; padding: 0 22px 30px !important; }
+.invitation-preview-frame.device-mobile #inicio.public-wedding-cover[class*='public-wedding-cover-align-'].public-wedding-cover-position-top > .public-wedding-cover-copy { order: -1; margin: 0 !important; padding: 28px 22px 24px !important; }
+.invitation-preview-frame.device-mobile #inicio.public-wedding-cover[class*='public-wedding-cover-align-'].public-wedding-cover-position-bottom > .public-wedding-cover-copy { margin: 0 !important; padding-top: 18px !important; }
+.invitation-preview-frame.device-mobile #inicio.public-wedding-cover[class*='public-wedding-cover-align-'] > .public-wedding-cover-copy h1 { flex-direction: row !important; flex-wrap: wrap; align-items: baseline !important; justify-content: var(--cover-copy-align, flex-start) !important; }
+
+@media (max-width: 700px) {
+  #inicio.public-wedding-cover[class*='public-wedding-cover-align-'].public-wedding-cover-position-top > .public-wedding-cover-media::after { inset: -1px 0 auto !important; transform: scaleY(-1); }
+  #inicio.public-wedding-cover[class*='public-wedding-cover-align-']:is(.public-wedding-cover-align-left, .public-wedding-cover-align-right) > .public-wedding-cover-copy .public-wedding-cover-date { padding-inline: 0 !important; }
+}
+
+.invitation-preview-frame.device-mobile #inicio.public-wedding-cover[class*='public-wedding-cover-align-'].public-wedding-cover-position-top > .public-wedding-cover-media::after { inset: -1px 0 auto !important; transform: scaleY(-1); }
+.invitation-preview-frame.device-mobile #inicio.public-wedding-cover[class*='public-wedding-cover-align-']:is(.public-wedding-cover-align-left, .public-wedding-cover-align-right) > .public-wedding-cover-copy .public-wedding-cover-date { padding-inline: 0 !important; }
+
+.invitation-preview-frame.device-mobile #inicio.public-wedding-cover[class*='public-wedding-cover-align-'] > .public-wedding-cover-media {
+  height: clamp(220px, 90cqi, 420px) !important;
+  min-height: 0 !important;
+}
+
+.guest-invitation-page .guest-invitation-cover.guest-invitation-cover[class*='guest-cover-align-'] > div:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: var(--cover-copy-align, flex-start);
+  justify-content: var(--cover-copy-justify, center);
+  align-self: stretch;
+  justify-self: stretch;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  text-align: var(--cover-text-align, left);
+}
+
+.guest-invitation-page .guest-invitation-cover.guest-invitation-cover[class*='guest-cover-align-'] > div:last-child > * {
+  margin-right: 0;
+  margin-left: 0;
+  text-align: var(--cover-text-align, left);
+}
+
+.guest-invitation-page .guest-invitation-cover.guest-invitation-cover[class*='guest-cover-align-']:not(.guest-cover-no-photo) {
+  min-height: clamp(360px, 40vw, 460px);
+}
+
+.guest-invitation-page .guest-invitation-cover.guest-invitation-cover[class*='guest-cover-align-'].public-wedding-cover-composition-editorial:not(.guest-cover-no-photo) {
+  grid-template-rows: minmax(260px, auto) minmax(180px, 24vw);
+}
+
+@media (max-width: 700px) {
+  .guest-invitation-page .guest-invitation-cover.guest-invitation-cover[class*='guest-cover-align-']:is(.public-wedding-cover-composition-side, .public-wedding-cover-composition-editorial, .guest-cover-split):not(.guest-cover-no-photo) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    min-height: 0;
+  }
+
+  .guest-invitation-page .guest-invitation-cover.guest-invitation-cover[class*='guest-cover-align-']:is(.public-wedding-cover-composition-side, .public-wedding-cover-composition-editorial, .guest-cover-split):not(.guest-cover-no-photo) > :is(img, video) {
+    grid-column: 1;
+    grid-row: 1;
+    height: 220px;
+    min-height: 220px;
+  }
+
+  .guest-invitation-page .guest-invitation-cover.guest-invitation-cover[class*='guest-cover-align-']:is(.public-wedding-cover-composition-side, .public-wedding-cover-composition-editorial, .guest-cover-split):not(.guest-cover-no-photo) > div:last-child {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 20px 19px;
+  }
+
+  .guest-invitation-page .guest-invitation-cover.guest-invitation-cover[class*='guest-cover-align-']:is(.public-wedding-cover-composition-side, .public-wedding-cover-composition-editorial, .guest-cover-split).guest-cover-position-top:not(.guest-cover-no-photo) > :is(img, video) {
+    grid-row: 2;
+  }
+
+  .guest-invitation-page .guest-invitation-cover.guest-invitation-cover[class*='guest-cover-align-']:is(.public-wedding-cover-composition-side, .public-wedding-cover-composition-editorial, .guest-cover-split).guest-cover-position-top:not(.guest-cover-no-photo) > div:last-child {
+    grid-row: 1;
+  }
+}
+
+.guest-invitation-page .guest-invitation-cover.guest-invitation-cover[class*='guest-cover-align-']:not(.guest-cover-no-photo):is(.public-wedding-cover-composition-side, .public-wedding-cover-composition-editorial, .guest-cover-split) > div:last-child,
+.guest-invitation-page .guest-invitation-cover.guest-invitation-cover[class*='guest-cover-align-']:not(.guest-cover-no-photo):is(.public-wedding-cover-composition-side, .public-wedding-cover-composition-editorial, .guest-cover-split) > div:last-child > :is(span, h2, p) {
+  color: var(--forest) !important;
+  text-shadow: none !important;
+}
+
+.guest-invitation-page .guest-invitation-cover.guest-invitation-cover[class*='guest-cover-align-']:not(.guest-cover-no-photo):not(.public-wedding-cover-composition-side, .public-wedding-cover-composition-editorial, .guest-cover-split) > div:last-child > :is(span, h2, p) {
+  color: #fffdf7 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .85), 0 2px 12px rgba(0, 0, 0, .8) !important;
+}
+
+.guest-invitation-page .guest-invitation-cover.guest-invitation-cover[class*='guest-cover-align-']:not(.guest-cover-no-photo):is(.public-wedding-cover-composition-side, .public-wedding-cover-composition-editorial, .guest-cover-split) > div:last-child h2 i {
+  color: var(--forest) !important;
+}

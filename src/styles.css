@@ -8385,14 +8385,3 @@ img { display: block; max-width: 100%; }
 .font-style-sample p { font-size: 15px; }
 @media (max-width: 560px) { .font-style-row { grid-template-columns: minmax(0, 1fr); } }
 .public-wedding-cover-copy h1, .public-wedding-page h2, .public-wedding-story h2, .guest-invitation-cover h1, .guest-invitation-page h2 { zoom: var(--site-heading-scale, 1); }
-
-.public-wedding-cover.public-wedding-cover-align-center:not(.public-wedding-cover-composition-side) > .public-wedding-cover-copy {
-  margin-inline: auto;
-  justify-self: center;
-}
-
-.theme-editorial .public-wedding-cover-composition-overlay.public-wedding-cover-align-left > .public-wedding-cover-copy {
-  margin-right: auto;
-  margin-left: clamp(24px, 9vw, 144px);
-  justify-self: start;
-}

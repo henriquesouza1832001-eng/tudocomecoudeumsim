@@ -768,3 +768,4 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 ## 44. Alinhamento do texto na capa, 29/11/2026
 
 - A posição horizontal do texto da capa segue o alinhamento escolhido pelo casal. Nenhum tema desloca o texto para o lado quando o alinhamento é Centro ou Esquerda.
+- Pedido do dono: alinhamento e posição do texto valem em todos os temas e composições, no site, no convite individual e na prévia. Regras em `src/cover-controls.css`. No celular, Acima coloca o texto antes da foto; Meio, logo abaixo sobre o degradê; Abaixo, totalmente depois da foto.
