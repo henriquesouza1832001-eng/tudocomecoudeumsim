@@ -769,3 +769,7 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 
 - A posição horizontal do texto da capa segue o alinhamento escolhido pelo casal. Nenhum tema desloca o texto para o lado quando o alinhamento é Centro ou Esquerda.
 - Pedido do dono: alinhamento e posição do texto valem em todos os temas e composições, no site, no convite individual e na prévia. Regras em `src/cover-controls.css`. No celular, Acima coloca o texto antes da foto; Meio, logo abaixo sobre o degradê; Abaixo, totalmente depois da foto.
+
+## 45. Barra única no painel, 29/11/2026
+
+- Pedido do dono: o painel do casal tem uma só barra, com a logo pequena à esquerda, as áreas no meio e uma engrenagem à direita com Ajuda, Tour do painel, Editar site, Ver convite publicado e Sair. No celular, logo e engrenagem ficam acima das áreas.
