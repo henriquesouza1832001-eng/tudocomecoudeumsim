@@ -1,0 +1,13 @@
+.attendance-counts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.attendance-tiles { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; }
+.attendance-tiles li { min-width: 0; padding: 12px 4px; display: grid; justify-items: center; gap: 2px; border: 1px solid #e3ded3; border-radius: 14px; background: #fff; color: #263b31; font-family: 'DM Sans', system-ui, sans-serif; text-align: center; }
+.attendance-tiles strong { font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
+.attendance-tiles span { font-size: 12.5px; line-height: 1.25; }
+.attendance-tiles li.attendance-arrived { border-color: #1f7a4d; background: #1f7a4d; color: #fff; }
+.staff-checkin-portal .attendance-tiles { margin: 4px 0 8px; }
+.attendance-extras { margin: 0; font-size: 13.5px; line-height: 1.45; color: #263b31; }
+.team-entry-address { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: #e4efe9; color: #263b31; font-size: 14px; overflow-wrap: anywhere; }
+.team-entry-address button { min-height: 44px; }
+@media print {
+  .attendance-counts { display: none; }
+}

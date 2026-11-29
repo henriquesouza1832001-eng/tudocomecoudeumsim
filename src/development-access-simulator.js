@@ -41,6 +41,8 @@ function routeData(path) {
   if (path === `/api/couple/weddings/${weddingId}/guest-authorizations`) return { authorizations: [] }
   if (path === `/api/couple/weddings/${weddingId}/published`) return { siteConfig: sampleConfig, events: [sampleEvent], publishedAt: '2026-10-01T12:00:00.000Z' }
   if (path === `/api/couple/weddings/${weddingId}/photos`) return { photos: [] }
+  if (path === `/api/couple/weddings/${weddingId}/attendance-summary`) return { events: [{ id: eventId, name: sampleEvent.name, confirmed: 42, arrived: 31, extras: 2 }] }
+  if (path === '/api/auth/team-invitation-preview') return { email: 'portaria@example.test', role: 'checkin_staff', requiresLogin: true, activated: true }
   if (path === `/api/couple/weddings/${weddingId}/camera-link`) return { enabled: true, published: true, limit: 200, saved: 0, token: 'exemplo-qr-code-de-demonstracao' }
   if (path === '/api/public/camera/open') return { partnerOneName: 'Ana', partnerTwoName: 'Caio', remaining: 200 }
   if (path === '/api/public/camera/session') return { session: 'sessao-de-demonstracao' }

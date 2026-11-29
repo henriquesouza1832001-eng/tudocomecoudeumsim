@@ -1,5 +1,6 @@
 const SESSION_COOKIE = '__Host-wedding-session'
 const SESSION_LIFETIME_SECONDS = 28800
+const STAFF_SESSION_LIFETIME_SECONDS = 2592000
 const LOGIN_WINDOW_SECONDS = 900
 const LOGIN_MAX_ATTEMPTS = 5
 
@@ -145,8 +146,16 @@ function getCookie(request, name) {
   return ''
 }
 
-function setSessionCookie(context, token) {
-  context.header('Set-Cookie', `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_LIFETIME_SECONDS}`)
+function setSessionCookie(context, token, lifetime) {
+  context.header('Set-Cookie', `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${lifetime}`)
+}
+
+async function sessionLifetime(context, accountId) {
+  const row = await context.env.DB.prepare(`SELECT
+      (SELECT COUNT(*) FROM wedding_memberships WHERE account_id = ? AND status = 'active' AND role IN ('event_staff', 'checkin_staff')) AS staff,
+      (SELECT COUNT(*) FROM wedding_memberships WHERE account_id = ? AND status = 'active' AND role NOT IN ('event_staff', 'checkin_staff')) AS other,
+      (SELECT COUNT(*) FROM platform_admins WHERE account_id = ?) AS admin`).bind(accountId, accountId, accountId).first()
+  return row?.staff > 0 && !row.other && !row.admin ? STAFF_SESSION_LIFETIME_SECONDS : SESSION_LIFETIME_SECONDS
 }
 
 function clearSessionCookie(context) {
@@ -156,11 +165,12 @@ function clearSessionCookie(context) {
 export async function createSession(context, accountId, mfaVerified) {
   const token = bytesToBase64Url(crypto.getRandomValues(new Uint8Array(32)))
   const now = new Date()
-  const expiresAt = new Date(now.getTime() + SESSION_LIFETIME_SECONDS * 1000).toISOString()
+  const lifetime = await sessionLifetime(context, accountId)
+  const expiresAt = new Date(now.getTime() + lifetime * 1000).toISOString()
   const id = crypto.randomUUID()
   await context.env.DB.prepare('INSERT INTO auth_sessions (id, account_id, token_hash, mfa_verified_at, expires_at) VALUES (?, ?, ?, ?, ?)')
     .bind(id, accountId, await digest(token), mfaVerified ? now.toISOString() : null, expiresAt).run()
-  setSessionCookie(context, token)
+  setSessionCookie(context, token, lifetime)
   return { id, expiresAt, mfaVerifiedAt: mfaVerified ? now.toISOString() : null }
 }
 

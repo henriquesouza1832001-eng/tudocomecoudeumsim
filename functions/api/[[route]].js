@@ -50,6 +50,7 @@ const giftDisplayModes = ['inline', 'page', 'hidden']
 const pixDisplayModes = ['inline', 'page', 'hidden']
 const defaultSiteConfig = { theme: 'garden', paletteIndex: 0, customAccent: null, coverLayout: 'full', coverComposition: null, coverTextAlign: 'left', coverTextPosition: 'center', coverOverlayOpacity: 45, coverImagePosition: 'center', coverImagePositionDesktop: 'center', coverImagePositionMobile: 'center', giftDisplayMode: 'hidden', pixDisplayMode: 'hidden', giftPreferences: 'undecided', coverImage: 'none', coverPhotoId: null, coverCarouselEnabled: false, coverGallery: [], siteGallery: [], imageAltTexts: {}, siteCarouselEnabled: false, siteCarouselPhotos: [], siteCarouselAutoplay: false, fontScale: 'medium', headingFont: null, bodyFont: null, textSize: 100, textPt: 12, headingPt: 36, coverFit: 'cover', coverZoom: 100, coverFocusX: null, coverFocusY: null, enabledSections: ['Nossa história', 'Eventos', 'Confirmação de presença'], animationPreset: 'Elegante', fontPair: 'Clássico editorial', language: 'pt-BR', coverMessages: { 'pt-BR': 'Com alegria, convidamos você.' }, storyMessages: { 'pt-BR': '' }, shareMessage: '', timeline: [], godparents: [], giftPresentation: {}, sectionContent: {}, sectionLayouts: {}, weddingDetails: { schedule: '', menu: '', dressCode: '' }, guestCamera: { enabled: false, photoLimit: 200 }, pix: { enabled: false, key: '', holderName: '' } }
 const guestPhotoConsentVersion = 'guest-camera-v1'
+const teamLinkLifetimeMs = 3 * 365 * 24 * 60 * 60 * 1000
 const openCameraConsentVersion = 'open-camera-v1'
 const openCameraSessionSeconds = 86400
 const openCameraPhotosPerSession = 40
@@ -1248,15 +1249,16 @@ app.post('/api/auth/team-invitation-preview', async (context) => {
   const token = typeof body?.token === 'string' ? body.token : ''
   if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return jsonError(context, 400, 'invalid_invitation')
   const invitation = await context.env.DB.prepare(`
-    SELECT a.email, a.status, m.role FROM auth_challenges c
+    SELECT a.email, a.status, m.role, m.status AS membership_status FROM auth_challenges c
     JOIN accounts a ON a.id = c.account_id
-    JOIN wedding_memberships m ON m.id = c.membership_id AND m.account_id = a.id AND m.status = 'pending'
+    JOIN wedding_memberships m ON m.id = c.membership_id AND m.account_id = a.id
     JOIN weddings w ON w.id = m.wedding_id
-    WHERE c.token_hash = ? AND c.purpose = 'email_verification' AND c.consumed_at IS NULL
-      AND c.expires_at > CURRENT_TIMESTAMP AND w.status IN ('draft', 'active')
+    WHERE c.token_hash = ? AND c.purpose = 'email_verification' AND w.status IN ('draft', 'active')
+      AND ((m.status = 'pending' AND c.consumed_at IS NULL AND (m.role IN ('event_staff', 'checkin_staff') OR c.expires_at > CURRENT_TIMESTAMP))
+        OR (m.status = 'active' AND m.role IN ('event_staff', 'checkin_staff')))
   `).bind(await tokenHash(token)).first()
   if (!invitation || !['pending', 'active'].includes(invitation.status)) return jsonError(context, 404, 'invitation_expired_or_used')
-  return context.json({ email: invitation.email, role: invitation.role, requiresLogin: invitation.status === 'active' })
+  return context.json({ email: invitation.email, role: invitation.role, requiresLogin: invitation.status === 'active', activated: invitation.membership_status === 'active' })
 })
 
 app.post('/api/auth/accept-team-invitation', async (context) => {
@@ -1271,7 +1273,7 @@ app.post('/api/auth/accept-team-invitation', async (context) => {
     JOIN wedding_memberships m ON m.id = c.membership_id AND m.account_id = a.id AND m.status = 'pending'
     JOIN weddings w ON w.id = m.wedding_id
     WHERE c.token_hash = ? AND c.purpose = 'email_verification' AND c.consumed_at IS NULL
-      AND c.expires_at > CURRENT_TIMESTAMP AND w.status IN ('draft', 'active')
+      AND (m.role IN ('event_staff', 'checkin_staff') OR c.expires_at > CURRENT_TIMESTAMP) AND w.status IN ('draft', 'active')
   `).bind(tokenDigest).first()
   if (!invitation) return jsonError(context, 400, 'invitation_expired_or_used')
   let session = null
@@ -1286,9 +1288,10 @@ app.post('/api/auth/accept-team-invitation', async (context) => {
     return jsonError(context, 400, 'invalid_invitation_password')
   }
   const statements = [context.env.DB.prepare(`UPDATE auth_challenges SET consumed_at = CURRENT_TIMESTAMP
-    WHERE token_hash = ? AND purpose = 'email_verification' AND consumed_at IS NULL AND expires_at > CURRENT_TIMESTAMP
+    WHERE token_hash = ? AND purpose = 'email_verification' AND consumed_at IS NULL
       AND membership_id IS NOT NULL
-      AND EXISTS (SELECT 1 FROM wedding_memberships m WHERE m.id = auth_challenges.membership_id AND m.account_id = auth_challenges.account_id AND m.status = 'pending')`).bind(tokenDigest)]
+      AND EXISTS (SELECT 1 FROM wedding_memberships m WHERE m.id = auth_challenges.membership_id AND m.account_id = auth_challenges.account_id AND m.status = 'pending'
+        AND (m.role IN ('event_staff', 'checkin_staff') OR auth_challenges.expires_at > CURRENT_TIMESTAMP))`).bind(tokenDigest)]
   if (passwordHash) statements.push(context.env.DB.prepare(`UPDATE accounts SET password_hash = ?, status = 'active', email_verified_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
     WHERE id = ? AND status = 'pending'`).bind(passwordHash, invitation.id))
   statements.push(context.env.DB.prepare(`UPDATE wedding_memberships SET status = 'active' WHERE id = ? AND status = 'pending'`).bind(invitation.membership_id))
@@ -1914,7 +1917,7 @@ app.post('/api/couple/weddings/:weddingId/members/team-invitations', requireSess
   if (previousMembership) return jsonError(context, 409, 'account_already_member')
   const memberId = crypto.randomUUID()
   const token = encodeToken(crypto.getRandomValues(new Uint8Array(32)))
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+  const expiresAt = new Date(Date.now() + teamLinkLifetimeMs).toISOString()
   const statements = [
     ...(!existingAccount ? [context.env.DB.prepare(`INSERT INTO accounts (id, email, password_hash, status) VALUES (?, ?, ?, 'pending')`)
       .bind(accountId, email, await hashPassword(encodeToken(crypto.getRandomValues(new Uint8Array(32)))))] : []),
@@ -1949,7 +1952,7 @@ app.post('/api/couple/weddings/:weddingId/members/invitations', requireSession, 
   const token = encodeToken(crypto.getRandomValues(new Uint8Array(32)))
   const challengeHash = await tokenHash(token)
   const temporaryPasswordHash = existingAccount ? null : await hashPassword(encodeToken(crypto.getRandomValues(new Uint8Array(32))))
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+  const expiresAt = new Date(Date.now() + (['event_staff', 'checkin_staff'].includes(role) ? teamLinkLifetimeMs : 7 * 24 * 60 * 60 * 1000)).toISOString()
   await context.env.DB.batch([
     ...(!existingAccount ? [context.env.DB.prepare(`INSERT INTO accounts (id, email, password_hash, status)
       VALUES (?, ?, ?, 'pending')`).bind(accountId, email, temporaryPasswordHash)] : []),
@@ -2786,8 +2789,14 @@ app.post('/api/couple/weddings/:weddingId/guests/:guestId/invitation-token', req
   const membership = await weddingMembership(context, weddingId, ['couple_admin'])
   if (!membership) return jsonError(context, 404, 'wedding_not_found')
   if (membership.wedding_status === 'suspended') return jsonError(context, 409, 'wedding_suspended')
-  const guest = await context.env.DB.prepare('SELECT id FROM guests WHERE id = ? AND wedding_id = ? AND deleted_at IS NULL').bind(guestId, weddingId).first()
+  const guest = await context.env.DB.prepare('SELECT id, access_token_hash, access_token_ciphertext, access_token_iv FROM guests WHERE id = ? AND wedding_id = ? AND deleted_at IS NULL').bind(guestId, weddingId).first()
   if (!guest) return jsonError(context, 404, 'guest_not_found')
+  const request = await context.req.json().catch(() => null)
+  if (request?.renew !== true && guest.access_token_hash) {
+    const current = await openGuestCredential(context, guest.access_token_ciphertext, guest.access_token_iv)
+    if (!current) return jsonError(context, 409, 'guest_link_unrecoverable')
+    return context.json({ accessToken: current, accessUrl: `${new URL(context.req.url).origin}/convidado#convite/${current}`, renewed: false })
+  }
   const accessToken = encodeToken(crypto.getRandomValues(new Uint8Array(32)))
   const credential = await guestCredentialCipher(context, accessToken)
   await context.env.DB.batch([
@@ -2797,7 +2806,7 @@ app.post('/api/couple/weddings/:weddingId/guests/:guestId/invitation-token', req
       VALUES (?, ?, ?, 'guest_access_rotated', 'guest', ?, '{}')`)
       .bind(crypto.randomUUID(), context.get('session').account_id, weddingId, guestId),
   ])
-  return context.json({ accessToken, accessUrl: `${new URL(context.req.url).origin}/convidado#convite/${accessToken}` })
+  return context.json({ accessToken, accessUrl: `${new URL(context.req.url).origin}/convidado#convite/${accessToken}`, renewed: true })
 })
 
 app.get('/api/public/weddings/:slug', async (context) => {
@@ -3494,6 +3503,44 @@ app.patch('/api/godparent/tasks/:taskId', async (context) => {
   return context.json({ id: context.req.param('taskId'), done: body.done })
 })
 
+async function confirmedRoster(context, weddingId, eventId) {
+  const result = await context.env.DB.prepare(`
+    SELECT g.id, g.name, 1 AS party_size,
+      COALESCE(r.status, g.rsvp_status) AS rsvp_status, c.checked_in_at
+    FROM guests g
+    LEFT JOIN guest_rsvps r ON r.guest_id = g.id AND r.event_id = ?
+    LEFT JOIN check_ins c ON c.guest_id = g.id AND c.event_id = ?
+    WHERE g.wedding_id = ? AND g.deleted_at IS NULL AND COALESCE(r.status, g.rsvp_status) = 'confirmed'
+      AND NOT EXISTS (SELECT 1 FROM guest_event_authorizations x WHERE x.event_id = ? AND x.guest_id = g.id AND x.status = 'revoked')
+      AND (EXISTS (SELECT 1 FROM guest_event_authorizations x WHERE x.event_id = ? AND x.guest_id = g.id AND x.status = 'authorized')
+        OR NOT EXISTS (SELECT 1 FROM event_group_access x WHERE x.event_id = ?)
+        OR EXISTS (SELECT 1 FROM event_group_access x WHERE x.event_id = ? AND x.group_id = g.group_id))
+      AND (g.source != 'companion' OR EXISTS (
+        SELECT 1 FROM guest_companion_requests c
+        LEFT JOIN guest_rsvp_requests pr ON pr.id = c.rsvp_request_id AND pr.wedding_id = c.wedding_id
+        JOIN guests h ON h.id = COALESCE(c.host_guest_id, pr.guest_id) AND h.wedding_id = c.wedding_id
+        LEFT JOIN guest_rsvps hr ON hr.guest_id = h.id AND hr.event_id = c.event_id
+        WHERE c.guest_id = g.id AND c.event_id = ? AND c.status = 'approved'
+          AND (c.host_guest_id IS NOT NULL OR pr.review_status = 'approved') AND COALESCE(hr.status, h.rsvp_status) = 'confirmed'
+      ))
+    ORDER BY g.name COLLATE NOCASE
+  `).bind(eventId, eventId, weddingId, eventId, eventId, eventId, eventId, eventId).all()
+  return result
+}
+
+app.get('/api/couple/weddings/:weddingId/attendance-summary', requireSession, async (context) => {
+  const weddingId = context.req.param('weddingId')
+  if (!await weddingMembership(context, weddingId, ['couple_admin'])) return jsonError(context, 404, 'wedding_not_found')
+  const events = await context.env.DB.prepare("SELECT id, name FROM events WHERE wedding_id = ? AND status = 'active' ORDER BY starts_at").bind(weddingId).all()
+  const summary = []
+  for (const event of events.results) {
+    const roster = await confirmedRoster(context, weddingId, event.id)
+    const extras = await context.env.DB.prepare('SELECT COALESCE(SUM(party_size), 0) AS total FROM check_ins WHERE wedding_id = ? AND event_id = ? AND guest_id IS NULL').bind(weddingId, event.id).first()
+    summary.push({ id: event.id, name: event.name, confirmed: roster.results.length, arrived: roster.results.filter((guest) => guest.checked_in_at).length, extras: extras?.total || 0 })
+  }
+  return context.json({ events: summary }, 200, { 'Cache-Control': 'no-store' })
+})
+
 app.get('/api/staff/events', requireSession, async (context) => {
   const result = await context.env.DB.prepare(`
     SELECT DISTINCT e.id, e.wedding_id, e.name, e.event_type, e.starts_at, e.venue_name, m.role
@@ -3532,29 +3579,10 @@ app.get('/api/staff/events/:eventId/guests', requireSession, async (context) => 
         ))
       ORDER BY g.name COLLATE NOCASE
     `).bind(eventId, eventId, assignment.wedding_id, eventId, eventId, eventId, eventId, eventId).all()
-    return context.json({ guests: result.results, walkIns: [] }, 200, { 'Cache-Control': 'no-store' })
+    const arrivals = await context.env.DB.prepare('SELECT id, manual_name AS name, party_size, checked_in_at FROM check_ins WHERE event_id = ? AND wedding_id = ? AND guest_id IS NULL ORDER BY checked_in_at').bind(eventId, assignment.wedding_id).all()
+    return context.json({ guests: result.results.map((guest) => ({ ...guest, party_size: 1 })), walkIns: arrivals.results }, 200, { 'Cache-Control': 'no-store' })
   }
-  const result = await context.env.DB.prepare(`
-    SELECT g.id, g.name, 1 AS party_size,
-      COALESCE(r.status, g.rsvp_status) AS rsvp_status, c.checked_in_at
-    FROM guests g
-    LEFT JOIN guest_rsvps r ON r.guest_id = g.id AND r.event_id = ?
-    LEFT JOIN check_ins c ON c.guest_id = g.id AND c.event_id = ?
-    WHERE g.wedding_id = ? AND g.deleted_at IS NULL AND COALESCE(r.status, g.rsvp_status) = 'confirmed'
-      AND NOT EXISTS (SELECT 1 FROM guest_event_authorizations x WHERE x.event_id = ? AND x.guest_id = g.id AND x.status = 'revoked')
-      AND (EXISTS (SELECT 1 FROM guest_event_authorizations x WHERE x.event_id = ? AND x.guest_id = g.id AND x.status = 'authorized')
-        OR NOT EXISTS (SELECT 1 FROM event_group_access x WHERE x.event_id = ?)
-        OR EXISTS (SELECT 1 FROM event_group_access x WHERE x.event_id = ? AND x.group_id = g.group_id))
-      AND (g.source != 'companion' OR EXISTS (
-        SELECT 1 FROM guest_companion_requests c
-        LEFT JOIN guest_rsvp_requests pr ON pr.id = c.rsvp_request_id AND pr.wedding_id = c.wedding_id
-        JOIN guests h ON h.id = COALESCE(c.host_guest_id, pr.guest_id) AND h.wedding_id = c.wedding_id
-        LEFT JOIN guest_rsvps hr ON hr.guest_id = h.id AND hr.event_id = c.event_id
-        WHERE c.guest_id = g.id AND c.event_id = ? AND c.status = 'approved'
-          AND (c.host_guest_id IS NOT NULL OR pr.review_status = 'approved') AND COALESCE(hr.status, h.rsvp_status) = 'confirmed'
-      ))
-    ORDER BY g.name COLLATE NOCASE
-  `).bind(eventId, eventId, assignment.wedding_id, eventId, eventId, eventId, eventId, eventId).all()
+  const result = await confirmedRoster(context, assignment.wedding_id, eventId)
   const walkIns = await context.env.DB.prepare(`
     SELECT id, manual_name AS name, party_size, checked_in_at
     FROM check_ins WHERE event_id = ? AND wedding_id = ? AND guest_id IS NULL ORDER BY checked_in_at

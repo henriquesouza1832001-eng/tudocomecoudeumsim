@@ -734,3 +734,9 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 ## 37. Aba Convidados simplificada, 29/11/2026
 
 - Pedido do dono: aba mais simples e autoexplicativa. Resumo no topo, seis áreas (Lista, Confirmações, Planilha, Padrinhos, Recados, Regras), uma por vez, cada uma com título e explicação curta, e botões com texto na lista. As funções permanecem as mesmas.
+
+## 38. Acessos sem vencimento rápido, equipe compartilhada e presença, 29/11/2026
+
+- Pedido do dono: o preparo do casamento pode levar anos. O link individual do convidado não vence; ver o convite no painel devolve o mesmo link e só gera outro com confirmação.
+- O link da equipe não vence enquanto o acesso estiver ativo e, depois de ativado, continua abrindo a entrada por senha. O dono decidiu que várias pessoas da portaria usam o mesmo link e a mesma conta, em aparelhos diferentes; o registro de entrada passa a identificar a conta compartilhada, não a pessoa. Sessões de contas somente de equipe duram 30 dias. Convites de administrador, editor e leitor continuam com 7 dias.
+- Painel do casal (Início e Confirmações) e área da equipe mostram quantos confirmaram, quantos chegaram, quantos faltam e entradas de última hora, atualizando sozinhos.
