@@ -709,3 +709,7 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 - Em 29/11/2026 o dono pediu mais presentes prontos: entraram listas de vasilhas e organização, eletrodomésticos, lavanderia, sala e decoração e a categoria Pessoais, com filtro de categoria no catálogo.
 
 - Em 29/11/2026, a pedido do dono: no celular a galeria do convite tem duas fotos por linha, com toque para ampliar; formulários do convite usam escala própria de letras; traje, orientações e cardápio aparecem na seção de traje quando a programação dos eventos está desligada; carrinho e Pix abrem sobre a página inteira.
+
+## 32. Foto de capa como fundo do painel, 29/11/2026
+
+- O dono pediu a foto de capa do convite como plano de fundo do painel dos noivos, com um sombreado; no Início, onde ficava a foto, aparecem somente nomes e data. O enquadramento segue o escolhido para o convite. Sem foto de capa, o painel mantém o fundo anterior.
