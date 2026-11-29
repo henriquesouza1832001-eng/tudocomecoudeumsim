@@ -2080,7 +2080,7 @@ function CouplePanel({ notify, confirmAction }) {
         method: 'POST',
         body: JSON.stringify({ name: guestName, email: guestEmail, phone: guestPhone, groupId: guestGroup || null, partySize: Number(guestPartySize), guestType, dietaryNotes: guestDietaryNotes }),
       })
-      setShare({ name: result.guest.name, url: result.accessUrl, published: Boolean(sitePublishedAt) })
+      setShare({ name: result.guest.name, email: result.guest.email || '', phone: result.guest.phone || '', url: result.accessUrl, published: Boolean(sitePublishedAt) })
       setGuestName('')
       setGuestEmail('')
       setGuestPhone('')
@@ -2284,7 +2284,7 @@ function CouplePanel({ notify, confirmAction }) {
     setError('')
     try {
       const result = await request(`/api/couple/weddings/${weddingId}/guests/${guest.id}/invitation-token`, { method: 'POST', body: JSON.stringify({ renew }) })
-      setShare({ id: guest.id, name: guest.name, url: result.accessUrl, published: Boolean(sitePublishedAt) })
+      setShare({ id: guest.id, name: guest.name, email: guest.email || '', phone: guest.phone || '', url: result.accessUrl, published: Boolean(sitePublishedAt) })
       notify(result.renewed ? 'Link novo gerado. O anterior deixou de funcionar.' : 'Este é o mesmo link de sempre. Podem enviar de novo quando quiserem.')
     } catch (cause) {
       if (cause.message === 'guest_link_unrecoverable') {
@@ -2858,7 +2858,7 @@ function CouplePanel({ notify, confirmAction }) {
         <button className={tab === 'gifts' ? 'selected' : ''} aria-current={tab === 'gifts' ? 'page' : undefined} onClick={() => selectPanelTab('gifts')}><Gift size={18} /><span>Presentes</span></button>
       </>}
     </nav><div className="couple-panel-content">{tab !== 'gifts' && <PanelHero tab={tab} {...{ site: { title: 'Convite', status: sitePublishedAt ? 'Publicado' : 'Rascunho, ainda não publicado' }, events: { title: 'Eventos', status: `${activeEvents.length} de 6 ativos` }, guests: { title: 'Convidados', status: `${pluralize(guests.length, 'convite', 'convites')} · ${pluralize(totalPeople, 'pessoa', 'pessoas')}` }, team: { title: 'Equipe do evento', status: pluralize(members.filter((member) => ['event_staff', 'checkin_staff'].includes(member.role)).length, 'profissional', 'profissionais') }, memories: { title: 'Álbum', status: 'Fotos enviadas pelos convidados' }, expenses: { title: 'Despesas', status: pluralize(expenses.length, 'despesa cadastrada', 'despesas cadastradas') } }[tab]} />}{tab === 'guests' && !isEditor && <GuestSections value={guestSection} onChange={setGuestSection} pending={pendingApprovals} summary={guestSummary()} />}{tab === 'guests' && !isEditor && guestSection === 'messages' && <WeddingWallModeration weddingId={weddingId} />}{tab === 'guests' && <>
-      {share && <InvitationShare share={share} onClose={() => setShare(null)} onRenew={share.id ? () => rotateGuestLink({ id: share.id, name: share.name }, true) : null} notify={notify} />}
+      {share && <InvitationShare share={share} onClose={() => setShare(null)} onRenew={share.id ? () => { const current = share; setShare(null); rotateGuestLink(current, true) } : null} notify={notify} />}
       {guestSection === 'list' && <>
       {editingGuest && <section className="role-card"><div className="role-card-heading"><div><span className="eyebrow">EDITAR CONVITE</span><h2>{editingGuest.name}</h2></div></div><form className="couple-guest-form" onSubmit={saveGuest}><label>Nome<input value={editingGuest.name} onChange={(event) => setEditingGuest({ ...editingGuest, name: event.target.value })} maxLength="160" required /></label><label>Telefone<input type="tel" value={editingGuest.phone || ''} onChange={(event) => setEditingGuest({ ...editingGuest, phone: event.target.value })} /></label><label>Grupo<select value={editingGuest.group_id || ''} onChange={(event) => setEditingGuest({ ...editingGuest, group_id: event.target.value })}><option value="">Sem grupo</option>{groups.map((group) => <option value={group.id} key={group.id}>{group.name}</option>)}</select></label><label>E-mail opcional<input type="email" value={editingGuest.email || ''} onChange={(event) => setEditingGuest({ ...editingGuest, email: event.target.value })} /></label><label>Pessoas<input type="number" min="1" max="20" value={editingGuest.party_size} onChange={(event) => setEditingGuest({ ...editingGuest, party_size: event.target.value })} required /></label><label>Perfil<select value={editingGuest.guest_type} onChange={(event) => setEditingGuest({ ...editingGuest, guest_type: event.target.value })}><option value="guest">Convidado</option><option value="godparent">Padrinho ou madrinha</option></select></label><label className="couple-guest-wide">Restrição alimentar<input value={editingGuest.dietary_notes || ''} maxLength="1000" onChange={(event) => setEditingGuest({ ...editingGuest, dietary_notes: event.target.value })} /></label><button type="submit" className="button-primary" disabled={busy}>Salvar alterações <Check size={15} /></button><button type="button" className="button-outline" disabled={busy} onClick={() => setEditingGuest(null)}>Cancelar</button></form></section>}
       <section className="role-card superadmin-card couple-guest-list-card"><div className="role-card-heading"><div><span className="eyebrow">LISTA PRIVADA</span><h2>Convidados</h2></div><span className="task-count">{pluralize(guests.length, 'convite', 'convites')} · {pluralize(totalPeople, 'pessoa', 'pessoas')}</span></div><label className="guest-list-search">Localizar pessoa<input type="search" value={guestListQuery} onChange={(event) => setGuestListQuery(event.target.value)} placeholder="Digite um nome" /></label><div className="couple-guest-card-grid">{guests.filter((guest) => guest.name.toLocaleLowerCase('pt-BR').includes(guestListQuery.trim().toLocaleLowerCase('pt-BR'))).map((guest) => <article className="couple-guest-card" key={guest.id}><div className="couple-guest-card-heading"><strong>{guest.name}</strong><span>{guest.guest_type === 'godparent' ? 'Padrinho' : guest.group_name || 'Convidado'}</span></div><div className="couple-guest-card-facts"><span>{guest.party_size} {guest.party_size === 1 ? 'pessoa' : 'pessoas'}</span><span>{guestRsvpStatus(guest)}</span></div><small>{guest.email || guest.phone || 'Sem contato cadastrado'}</small><div className="guest-admin-actions"><button className="button-outline" disabled={busy} onClick={() => setEditingGuest({ ...guest })} aria-label={`Editar ${guest.name}`}><Pencil size={14} /> Editar</button><button className="button-outline" disabled={busy} onClick={() => rotateGuestLink(guest)} aria-label={`Ver o link do convite de ${guest.name}`}><QrCode size={14} /> Convite</button><button className="button-outline guest-remove-button" disabled={busy} onClick={() => removeGuest(guest)} aria-label={`Remover ${guest.name}`}><Trash2 size={14} /> Remover</button></div></article>)}{!guests.length && <p className="buffet-empty">Importe uma lista ou cadastre a primeira pessoa.</p>}{guests.length > 0 && !guests.some((guest) => guest.name.toLocaleLowerCase('pt-BR').includes(guestListQuery.trim().toLocaleLowerCase('pt-BR'))) && <p className="buffet-empty">Nenhuma pessoa encontrada.</p>}</div></section>
@@ -3951,6 +3951,24 @@ function GuestAuthorizationManager({ weddingId, guests, events, authorizations, 
 }
 
 function InvitationShare({ share, onClose, onRenew = null, notify }) {
+  const dialogRef = useRef(null)
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+
+  useEffect(() => {
+    const previous = document.activeElement
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    dialogRef.current?.focus()
+    const onKey = (event) => { if (event.key === 'Escape') closeRef.current() }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = overflow
+      document.removeEventListener('keydown', onKey)
+      previous?.focus?.()
+    }
+  }, [])
+
   async function copyLink() {
     if (share.published === false) return notify('Publique o convite antes de compartilhar este link.')
     try {
@@ -3961,8 +3979,27 @@ function InvitationShare({ share, onClose, onRenew = null, notify }) {
     }
   }
   const individualMessage = `Com carinho, convidamos você para celebrar conosco! 💍\n\n💕 ${share.name}\n\nAcesse seu convite individual e confirme sua presença:\n${share.url}`
-  const individualWhatsAppUrl = `https://wa.me/?text=${encodeURIComponent(individualMessage)}`
-  return <section className="role-card invitation-share-card"><div><span className="eyebrow">{share.published === false ? 'LINK AGUARDANDO PUBLICAÇÃO' : 'LINK INDIVIDUAL GERADO'}</span><h2>{share.name}</h2><p>{share.published === false ? 'Este link só abrirá depois que o convite for publicado. Feche esta janela e volte para compartilhar após a publicação.' : 'Este link dá acesso somente ao convite desta pessoa. Guarde-o para compartilhar; ele não volta a ser exibido depois que você fechar esta janela. O QR individual de entrada aparece após a confirmação aprovada.'}</p><input aria-label="Link individual" readOnly value={share.url} onFocus={(event) => event.target.select()} /><div className="role-actions">{share.published !== false && <><button className="button-primary" onClick={copyLink}>Copiar link <Copy size={15} /></button><a className="button-outline" href={individualWhatsAppUrl} target="_blank" rel="noreferrer"><MessageCircle size={15} /> Enviar pelo WhatsApp</a></>}<button className="button-outline" onClick={onClose}>Fechar</button></div></div>{onRenew && <div className="invitation-share-renew"><p>Este link não vence. Só gerem outro se ele tiver sido enviado para a pessoa errada.</p><button type="button" className="button-outline" onClick={onRenew}>Gerar um link novo</button></div>}</section>
+  const digits = String(share.phone || '').replace(/\D/g, '')
+  const phone = digits.length === 10 || digits.length === 11 ? `55${digits}` : digits
+  const individualWhatsAppUrl = `https://wa.me/${phone}?text=${encodeURIComponent(individualMessage)}`
+  const emailUrl = share.email ? `mailto:${share.email}?subject=${encodeURIComponent('Seu convite de casamento')}&body=${encodeURIComponent(individualMessage)}` : ''
+  return <div className="invite-modal" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+    <section className="role-card invitation-share-card" role="dialog" aria-modal="true" aria-labelledby="invite-modal-title" tabIndex="-1" ref={dialogRef}>
+      <h2 id="invite-modal-title">Convite de {share.name}</h2>
+      {(share.email || share.phone) && <p className="invite-modal-contact">Contato desta pessoa: <strong>{[share.email, share.phone].filter(Boolean).join(' · ')}</strong></p>}
+      <p>{share.published === false ? 'Este link só abre depois que o convite for publicado.' : 'Este link abre somente o convite desta pessoa. Nada é enviado sozinho: escolham como mandar.'}</p>
+      <input aria-label={`Link do convite de ${share.name}`} readOnly value={share.url} onFocus={(event) => event.target.select()} />
+      <div className="invite-modal-actions">
+        {share.published !== false && <>
+          <button type="button" className="button-primary" onClick={copyLink}><Copy size={15} /> Copiar link</button>
+          <a className="button-outline" href={individualWhatsAppUrl} target="_blank" rel="noreferrer"><MessageCircle size={15} /> WhatsApp</a>
+          {emailUrl && <a className="button-outline" href={emailUrl}>Escrever e-mail</a>}
+        </>}
+        <button type="button" className="button-outline" onClick={onClose}>Fechar</button>
+      </div>
+      {onRenew && <div className="invite-modal-renew"><p>Este link não vence. Só gerem outro se ele tiver sido enviado para a pessoa errada.</p><button type="button" onClick={onRenew}>Gerar um link novo</button></div>}
+    </section>
+  </div>
 }
 
 function RoleFrame({ icon: Icon, eyebrow, title, description, children, className = '', secure = false, publicPage = false, secureName = 'Área do evento', secureFooter = 'Equipe do evento', headerAction = null, compactIntro = false, style }) {

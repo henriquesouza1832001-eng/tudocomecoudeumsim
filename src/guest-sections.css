@@ -49,3 +49,13 @@
   .couple-role-page.couple-role-page .couple-rsvp-print .superadmin-table td:nth-child(1) { justify-content: flex-start; font-size: 15px; text-align: left; }
   .couple-role-page.couple-role-page .couple-rsvp-print .superadmin-table td:nth-child(1)::before { content: none; }
 }
+.invite-modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; overflow: auto; background: rgba(20, 24, 20, .6); }
+.couple-role-page.couple-role-page .invite-modal .invitation-share-card { width: min(520px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); margin: 0; padding: 22px 18px; overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 18px 50px rgba(0, 0, 0, .3); }
+.couple-role-page.couple-role-page .invite-modal :is(h2, p) { margin: 0; text-align: left; }
+.invite-modal-contact { overflow-wrap: anywhere; }
+.couple-role-page.couple-role-page .invite-modal input { width: 100%; }
+.invite-modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.couple-role-page.couple-role-page .invite-modal-actions > :is(a, button) { width: 100%; min-height: 46px; margin: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+.invite-modal-renew { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid #e3ded3; }
+.invite-modal-renew p { font-size: 12.5px; color: #6d726b; }
+.invite-modal-renew button { justify-self: start; min-height: 44px; padding: 0; border: 0; background: transparent; color: #8a2f35; font: 600 13.5px 'DM Sans', system-ui, sans-serif; text-decoration: underline; cursor: pointer; }

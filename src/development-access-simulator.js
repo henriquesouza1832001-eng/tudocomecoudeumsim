@@ -73,6 +73,7 @@ export function installDevelopmentAccessSimulator() {
     const path = url.pathname
     const method = String(init.method || (input instanceof Request ? input.method : 'GET')).toUpperCase()
     if (method === 'PUT' && path === `/api/couple/weddings/${weddingId}/site-config` && typeof init.body === 'string') return json({ draft: JSON.parse(init.body) })
+    if (method === 'POST' && path.endsWith('/invitation-token')) return json({ accessUrl: `${window.location.origin}/convidado#convite/exemplo-de-demonstracao`, renewed: false })
     const data = routeData(path)
     if (data) return json(data)
     if (demoPhotos && path.startsWith('/api/site-media/')) return new Response(demoPhotoSvg(path.slice('/api/site-media/'.length)), { headers: { 'Content-Type': 'image/svg+xml' } })
