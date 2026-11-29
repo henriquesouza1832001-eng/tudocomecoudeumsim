@@ -10,10 +10,10 @@ import { PRODUCT_NAME } from './product-config.js'
 const SHOT = (name) => `/images/vitrine/${name}.webp`
 
 const INVITE_SCREENS = [
-  ['convite-capa', 'A capa', 'Tela inicial do convite de Melody e Pedro, com a foto do casal, a data e o botão Confirmar presença'],
+  ['convite-capa', 'A capa', 'Tela inicial de um convite de exemplo, com a foto do casal, a data e o botão Confirmar presença'],
   ['convite-evento', 'O local', 'Bloco do evento com data, endereço, botão de localização e traje sugerido'],
   ['convite-presentes', 'Os presentes', 'Lista de presentes com fotos, valores e botão Presentear'],
-  ['convite-fotos', 'As fotos', 'Galeria de fotos do casal no convite'],
+  ['convite-fotos', 'As fotos', 'Galeria de fotos no convite'],
   ['convite-individual', 'A entrada', 'Convite individual com presença confirmada e QR code de entrada'],
 ]
 
@@ -81,18 +81,18 @@ export default function MarketingLanding() {
         <div className="lp-hero-copy">
           <h1 id="t-hero">Site de casamento com convite, presentes e <em>lista de convidados</em></h1>
           <p>Vocês escolhem as fotos e as cores. Cada convidado recebe o próprio link, confirma presença pelo celular e mostra o QR code na entrada.</p>
-          <div className="lp-actions"><a className="lp-btn" href="/cadastro">Criar meu site</a><a className="lp-btn lp-btn-line" href="#convite">Ver um convite de verdade</a></div>
+          <div className="lp-actions"><a className="lp-btn" href="/cadastro">Criar meu site</a><a className="lp-btn lp-btn-line" href="#convite">Ver um exemplo de convite</a></div>
         </div>
         <div className="lp-hero-art">
-          <Browser name="convite-computador" width={1600} height={1000} alt="Site de casamento de Melody e Pedro aberto no computador" eager />
+          <Browser name="convite-computador" width={1600} height={1000} alt="Site de casamento de exemplo aberto no computador" eager />
           <Phone name="convite-capa" alt="O mesmo convite aberto no celular" eager />
         </div>
       </section>
 
       <section className="lp-invite" id="convite" aria-labelledby="t-invite">
         <div className="lp-head">
-          <h2 id="t-invite">O convite de Melody &amp; Pedro</h2>
-          <p>É assim que os convidados veem no celular. A data e o local mostrados são de exemplo.</p>
+          <h2 id="t-invite">O convite de Lívia &amp; Caio</h2>
+          <p>É assim que os convidados veem no celular. Os nomes, a data, o local e as fotos são de exemplo.</p>
         </div>
         <ul className="lp-screens" tabIndex="0" aria-label="Telas do convite">
           {INVITE_SCREENS.map(([name, title, alt]) => <li key={name}><h3>{title}</h3><Phone name={name} alt={alt} /></li>)}
@@ -104,7 +104,7 @@ export default function MarketingLanding() {
           <h2 id="t-panel">O painel dos noivos</h2>
           <p>Contagem regressiva, link do convite e os números do casamento logo na entrada. Os convidados e valores mostrados são de exemplo.</p>
         </div>
-        <Browser name="painel-inicio" alt="Início do painel de Melody e Pedro, com contagem regressiva e resumo de convidados, presentes, eventos e despesas" />
+        <Browser name="painel-inicio" alt="Início do painel de um casamento de exemplo, com contagem regressiva e resumo de convidados, presentes, eventos e despesas" />
         {PANEL_ROWS.map(([name, title, text, alt]) => <div className="lp-row" key={name}>
           <div><h3>{title}</h3><p>{text}</p></div>
           <Browser name={name} alt={alt} />
@@ -152,7 +152,7 @@ export default function MarketingLanding() {
         </nav>
         <p className="lp-contact"><strong>Henrique Souza</strong><a href="https://wa.me/5531988924409" target="_blank" rel="noreferrer">WhatsApp (31) 98892-4409</a></p>
       </div>
-      <p className="lp-credits">Fotos ilustrativas: <a href="https://www.pexels.com/photo/bride-and-groom-kissing-passionately-7119190/" target="_blank" rel="noreferrer">Pavel Danilyuk</a> e <a href="https://www.pexels.com/photo/newlyweds-holding-hands-and-walking-together-19841050/" target="_blank" rel="noreferrer">Jonathan Borba</a>, via Pexels.</p>
+      <p className="lp-credits">Fotos ilustrativas: <a href="https://www.pexels.com/photo/bride-and-groom-kissing-passionately-7119190/" target="_blank" rel="noreferrer">Pavel Danilyuk</a>, <a href="https://www.pexels.com/photo/beautiful-wedding-bouquet-10074782/" target="_blank" rel="noreferrer">Melike B</a>, <a href="https://www.pexels.com/photo/romantic-outdoor-wedding-ceremony-under-floral-arch-37710821/" target="_blank" rel="noreferrer">Alexander Mass</a>, <a href="https://www.pexels.com/photo/forman-table-setting-in-a-reception-12317806/" target="_blank" rel="noreferrer">Key Notez</a>, <a href="https://www.pexels.com/photo/elegant-wedding-gift-wrapped-in-soft-ribbon-30151961/" target="_blank" rel="noreferrer">Letícia Alvares</a>, <a href="https://www.pexels.com/photo/elegant-wedding-flat-lay-with-invitations-34579982/" target="_blank" rel="noreferrer">Taylor Thompson</a> e <a href="https://www.pexels.com/photo/newlyweds-holding-hands-and-walking-together-19841050/" target="_blank" rel="noreferrer">Jonathan Borba</a>, via Pexels.</p>
     </footer>
   </div>
 }

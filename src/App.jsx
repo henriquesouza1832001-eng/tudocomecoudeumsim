@@ -2030,7 +2030,6 @@ function CouplePanel({ notify, confirmAction }) {
         return
       } catch (cause) {
         if (cause.message === 'authentication_required') {
-          setError('Sua sessão expirou ou não é mais válida. Entre novamente para continuar.')
           setStage('login')
           return
         }

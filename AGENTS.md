@@ -795,3 +795,8 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 - A barra do convite, a partir de 901 px, mostra o nome do casal no alto e os itens em uma linha cada, sem quebrar o texto.
 - As seções do convite mantêm largura de leitura em telas largas.
 - O cadastro usa foto real com crédito, em duas colunas no computador.
+
+## 50. Vitrine com casal de exemplo e entrada do painel, 29/11/2026
+
+- Pedido do dono: a página inicial não usa fotos nem nomes de casais reais. As imagens da vitrine usam o casal de exemplo Lívia e Caio, fotos ilustrativas do acervo com crédito e os textos do convite. Esta decisão substitui o uso de imagens de Melody e Pedro da seção 48.
+- A entrada do painel segue o mesmo layout do cadastro e não mostra aviso de sessão expirada a quem apenas abriu a página.
