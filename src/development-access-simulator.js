@@ -41,6 +41,10 @@ function routeData(path) {
   if (path === `/api/couple/weddings/${weddingId}/guest-authorizations`) return { authorizations: [] }
   if (path === `/api/couple/weddings/${weddingId}/published`) return { siteConfig: sampleConfig, events: [sampleEvent], publishedAt: '2026-10-01T12:00:00.000Z' }
   if (path === `/api/couple/weddings/${weddingId}/photos`) return { photos: [] }
+  if (path === `/api/couple/weddings/${weddingId}/camera-link`) return { enabled: true, published: true, limit: 200, saved: 0, token: 'exemplo-qr-code-de-demonstracao' }
+  if (path === '/api/public/camera/open') return { partnerOneName: 'Ana', partnerTwoName: 'Caio', remaining: 200 }
+  if (path === '/api/public/camera/session') return { session: 'sessao-de-demonstracao' }
+  if (path === '/api/public/camera/photos') return { saved: true, remaining: 199 }
   if (path === `/api/couple/weddings/${weddingId}/site-media`) return { media: demoPhotos ? demoPhotoIds.map((id) => ({ id, mediaType: 'image', contentType: 'image/svg+xml', originalName: 'IMG_0001.jpg' })) : [] }
   if (path === '/api/invitation') return sampleInvitation
   if (path === '/api/invitation/companions') return { companions: [] }

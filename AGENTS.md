@@ -685,3 +685,10 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 - O painel abre em Início, com foto, contagem regressiva, link e compartilhamento do convite e cartões de resumo. O menu fica no topo com ícone e nome.
 - Em Personalizar, uma categoria por vez (fotos, temas e cores, capa, letras, textos, seções, detalhes e compartilhar) com a prévia ao lado no computador e abaixo no celular.
 - Esta decisão substitui a abertura do painel em Personalizar registrada nas seções 16 e 22.
+
+## 29. QR code impresso para fotos dos convidados, 29/11/2026
+
+- O dono pediu um QR code que os noivos imprimem e deixam no casamento. O convidado abre `/fotos`, autoriza o envio, passa pelo Turnstile (ação `camera`) e envia fotos ao álbum privado do painel, sem convite individual. Nada é exibido publicamente.
+- O código é um token aleatório no fragmento do endereço, guardado como hash e cifrado em `open_camera_links`. Gerar um novo invalida o anterior e as sessões abertas. Só funciona com a câmera ativada no convite publicado.
+- Limites: o limite total do álbum escolhido pelo casal vale para os dois caminhos, 40 fotos por sessão de 24 horas e limite de abertura de sessões por rede.
+- Migration `0024_open_camera.sql`. A próxima deve usar o prefixo `0025`. Aplicar no D1 de produção antes de publicar o código.

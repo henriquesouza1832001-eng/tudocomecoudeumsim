@@ -50,6 +50,9 @@ const giftDisplayModes = ['inline', 'page', 'hidden']
 const pixDisplayModes = ['inline', 'page', 'hidden']
 const defaultSiteConfig = { theme: 'garden', paletteIndex: 0, customAccent: null, coverLayout: 'full', coverComposition: null, coverTextAlign: 'left', coverTextPosition: 'center', coverOverlayOpacity: 45, coverImagePosition: 'center', coverImagePositionDesktop: 'center', coverImagePositionMobile: 'center', giftDisplayMode: 'hidden', pixDisplayMode: 'hidden', giftPreferences: 'undecided', coverImage: 'none', coverPhotoId: null, coverCarouselEnabled: false, coverGallery: [], siteGallery: [], imageAltTexts: {}, siteCarouselEnabled: false, siteCarouselPhotos: [], siteCarouselAutoplay: false, fontScale: 'medium', headingFont: null, bodyFont: null, textSize: 100, textPt: 12, headingPt: 36, coverFit: 'cover', coverZoom: 100, coverFocusX: null, coverFocusY: null, enabledSections: ['Nossa história', 'Eventos', 'Confirmação de presença'], animationPreset: 'Elegante', fontPair: 'Clássico editorial', language: 'pt-BR', coverMessages: { 'pt-BR': 'Com alegria, convidamos você.' }, storyMessages: { 'pt-BR': '' }, shareMessage: '', timeline: [], godparents: [], giftPresentation: {}, sectionContent: {}, sectionLayouts: {}, weddingDetails: { schedule: '', menu: '', dressCode: '' }, guestCamera: { enabled: false, photoLimit: 200 }, pix: { enabled: false, key: '', holderName: '' } }
 const guestPhotoConsentVersion = 'guest-camera-v1'
+const openCameraConsentVersion = 'open-camera-v1'
+const openCameraSessionSeconds = 86400
+const openCameraPhotosPerSession = 40
 function validPixSettings(pix, strict = false) {
   if (pix === undefined) return defaultSiteConfig.pix
   if (!pix || typeof pix !== 'object' || Array.isArray(pix) || typeof pix.enabled !== 'boolean' || typeof pix.key !== 'string' || pix.key.length > 200 || /\p{Cc}/u.test(pix.key) || (pix.holderName !== undefined && (typeof pix.holderName !== 'string' || pix.holderName.length > 120 || /\p{Cc}/u.test(pix.holderName)))) return null
@@ -683,10 +686,10 @@ async function allowRsvpRequest(context, guestId) {
   return { allowed: !(current?.blocked_until > now), retryAfter: current?.blocked_until > now ? current.blocked_until - now : 0 }
 }
 
-async function allowPublicWeddingRequest(context, weddingId, requestType = 'rsvp') {
+async function allowPublicWeddingRequest(context, weddingId, requestType = 'rsvp', requestLimit = 8) {
   const now = Math.floor(Date.now() / 1000)
   const windowSeconds = 600
-  const maximumRequests = 8
+  const maximumRequests = requestLimit
   const remoteIp = context.req.header('CF-Connecting-IP') || 'unknown'
   const identifierHash = await tokenHash(`public-wedding-${requestType}:${weddingId}:${remoteIp}`)
   const current = await context.env.DB.prepare(`
@@ -3179,13 +3182,144 @@ app.post('/api/invitation/wallet/apple', async (context) => {
   }
 })
 
+async function openCameraPhotoCount(context, weddingId) {
+  try {
+    const row = await context.env.DB.prepare('SELECT COUNT(*) AS total FROM open_camera_photos WHERE wedding_id = ?').bind(weddingId).first()
+    return row?.total || 0
+  } catch {
+    return 0
+  }
+}
+
+async function albumPhotoCount(context, weddingId) {
+  const row = await context.env.DB.prepare('SELECT COUNT(*) AS total FROM guest_photos WHERE wedding_id = ?').bind(weddingId).first()
+  return (row?.total || 0) + await openCameraPhotoCount(context, weddingId)
+}
+
+function validPhotoUpload(photo, bytes) {
+  const jpeg = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
+  const png = bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71 && bytes[4] === 13 && bytes[5] === 10 && bytes[6] === 26 && bytes[7] === 10
+  const webp = String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP'
+  return (photo.type === 'image/jpeg' && jpeg) || (photo.type === 'image/png' && png) || (photo.type === 'image/webp' && webp)
+}
+
+async function openCameraWedding(context, key) {
+  if (typeof key !== 'string' || !/^[A-Za-z0-9_-]{20,100}$/.test(key)) return null
+  const wedding = await context.env.DB.prepare(`SELECT w.id, w.partner_one_name, w.partner_two_name, w.published_site_config_json
+    FROM open_camera_links l JOIN weddings w ON w.id = l.wedding_id
+    WHERE l.token_hash = ? AND w.status = 'active' AND w.site_published_at IS NOT NULL LIMIT 1`).bind(await tokenHash(key)).first()
+  const config = wedding ? parseSiteConfig(wedding.published_site_config_json) : null
+  return config?.guestCamera?.enabled ? { ...wedding, limit: config.guestCamera.photoLimit } : null
+}
+
+app.get('/api/couple/weddings/:weddingId/camera-link', requireSession, async (context) => {
+  const weddingId = context.req.param('weddingId')
+  const membership = await weddingMembership(context, weddingId, ['couple_admin'])
+  if (!membership) return jsonError(context, 404, 'wedding_not_found')
+  const wedding = await context.env.DB.prepare('SELECT published_site_config_json, site_published_at FROM weddings WHERE id = ?').bind(weddingId).first()
+  const config = wedding?.site_published_at ? parseSiteConfig(wedding.published_site_config_json) : null
+  const link = await context.env.DB.prepare('SELECT token_ciphertext, token_iv FROM open_camera_links WHERE wedding_id = ?').bind(weddingId).first()
+  const token = link ? await openGuestCredential(context, link.token_ciphertext, link.token_iv) : null
+  return context.json({ enabled: Boolean(config?.guestCamera?.enabled), published: Boolean(wedding?.site_published_at), limit: config?.guestCamera?.photoLimit || 0, saved: await albumPhotoCount(context, weddingId), token }, 200, { 'Cache-Control': 'no-store' })
+})
+
+app.post('/api/couple/weddings/:weddingId/camera-link', requireSession, async (context) => {
+  const weddingId = context.req.param('weddingId')
+  const membership = await weddingMembership(context, weddingId, ['couple_admin'])
+  if (!membership) return jsonError(context, 404, 'wedding_not_found')
+  const token = encodeToken(crypto.getRandomValues(new Uint8Array(24)))
+  const sealed = await guestCredentialCipher(context, token)
+  if (!sealed) return jsonError(context, 503, 'camera_link_unavailable')
+  await context.env.DB.batch([
+    context.env.DB.prepare('DELETE FROM open_camera_sessions WHERE wedding_id = ?').bind(weddingId),
+    context.env.DB.prepare(`INSERT INTO open_camera_links (wedding_id, token_hash, token_ciphertext, token_iv) VALUES (?, ?, ?, ?)
+      ON CONFLICT(wedding_id) DO UPDATE SET token_hash = excluded.token_hash, token_ciphertext = excluded.token_ciphertext, token_iv = excluded.token_iv, created_at = CURRENT_TIMESTAMP`).bind(weddingId, await tokenHash(token), sealed.ciphertext, sealed.iv),
+    context.env.DB.prepare(`INSERT INTO audit_logs (id, actor_account_id, wedding_id, action, target_type, target_id, details_json)
+      VALUES (?, ?, ?, 'open_camera_link_created', 'wedding', ?, '{}')`).bind(crypto.randomUUID(), context.get('session').account_id, weddingId, weddingId),
+  ])
+  return context.json({ token }, 201, { 'Cache-Control': 'no-store' })
+})
+
+app.post('/api/public/camera/open', async (context) => {
+  const body = await context.req.json().catch(() => null)
+  const wedding = await openCameraWedding(context, body?.key)
+  if (!wedding) return jsonError(context, 404, 'guest_camera_unavailable')
+  const saved = await albumPhotoCount(context, wedding.id)
+  return context.json({ partnerOneName: wedding.partner_one_name, partnerTwoName: wedding.partner_two_name, remaining: Math.max(0, wedding.limit - saved) }, 200, { 'Cache-Control': 'no-store' })
+})
+
+app.post('/api/public/camera/session', async (context) => {
+  const body = await context.req.json().catch(() => null)
+  const wedding = await openCameraWedding(context, body?.key)
+  if (!wedding) return jsonError(context, 404, 'guest_camera_unavailable')
+  const authorName = typeof body.name === 'string' ? body.name.trim() : ''
+  if (body.accepted !== true) return jsonError(context, 400, 'photo_consent_required')
+  if (authorName.length > 80) return jsonError(context, 400, 'invalid_name')
+  const limit = await allowPublicWeddingRequest(context, wedding.id, 'camera', 150)
+  if (!limit.allowed) return jsonError(context, 429, 'too_many_requests')
+  const challenge = await verifyTurnstile(context, body.turnstileToken, 'camera')
+  if (!challenge.configured) return jsonError(context, 503, 'security_challenge_unavailable')
+  if (!challenge.verified) return jsonError(context, 403, 'security_challenge_failed')
+  const session = encodeToken(crypto.getRandomValues(new Uint8Array(32)))
+  await context.env.DB.prepare('INSERT INTO open_camera_sessions (id, wedding_id, token_hash, author_name, consent_version, expires_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(crypto.randomUUID(), wedding.id, await tokenHash(session), authorName || null, openCameraConsentVersion, Math.floor(Date.now() / 1000) + openCameraSessionSeconds).run()
+  return context.json({ session }, 201, { 'Cache-Control': 'no-store' })
+})
+
+app.post('/api/public/camera/photos', async (context) => {
+  const authorization = context.req.header('Authorization') || ''
+  const token = authorization.startsWith('Bearer ') ? authorization.slice(7) : ''
+  if (!token) return jsonError(context, 401, 'camera_session_invalid')
+  const session = await context.env.DB.prepare(`SELECT s.id, s.wedding_id, s.author_name, w.published_site_config_json
+    FROM open_camera_sessions s JOIN weddings w ON w.id = s.wedding_id
+    WHERE s.token_hash = ? AND s.expires_at > ? AND w.status = 'active' AND w.site_published_at IS NOT NULL LIMIT 1`).bind(await tokenHash(token), Math.floor(Date.now() / 1000)).first()
+  if (!session) return jsonError(context, 401, 'camera_session_invalid')
+  const config = parseSiteConfig(session.published_site_config_json)
+  if (!config?.guestCamera?.enabled) return jsonError(context, 404, 'guest_camera_unavailable')
+  if (!context.env.GUEST_PHOTOS) return jsonError(context, 503, 'photo_storage_unavailable')
+  if (Number(context.req.header('Content-Length') || 0) > 7_000_000) return jsonError(context, 413, 'photo_too_large')
+  const body = await context.req.parseBody().catch(() => null)
+  const photo = body?.photo
+  if (!(photo instanceof File) || photo.size < 1 || photo.size > 6_291_456) return jsonError(context, 400, 'invalid_photo')
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(photo.type)) return jsonError(context, 400, 'unsupported_photo_type')
+  const fromSession = await context.env.DB.prepare('SELECT COUNT(*) AS total FROM open_camera_photos WHERE session_id = ?').bind(session.id).first()
+  if ((fromSession?.total || 0) >= openCameraPhotosPerSession) return jsonError(context, 429, 'session_photo_limit')
+  const saved = await albumPhotoCount(context, session.wedding_id)
+  if (saved >= config.guestCamera.photoLimit) return jsonError(context, 409, 'photo_limit_reached')
+  const bytes = new Uint8Array(await photo.arrayBuffer())
+  if (!validPhotoUpload(photo, bytes)) return jsonError(context, 400, 'invalid_photo_content')
+  const id = crypto.randomUUID()
+  const extension = photo.type === 'image/jpeg' ? 'jpg' : photo.type === 'image/png' ? 'png' : 'webp'
+  const objectKey = `${session.wedding_id}/open-camera/${id}.${extension}`
+  try {
+    await context.env.GUEST_PHOTOS.put(objectKey, bytes, { httpMetadata: { contentType: photo.type, cacheControl: 'private, no-store' }, customMetadata: { weddingId: session.wedding_id } })
+  } catch (error) {
+    console.error('open_photo_storage_failed', { weddingId: session.wedding_id, error: error instanceof Error ? error.message : 'unknown' })
+    return jsonError(context, 503, 'photo_storage_failed')
+  }
+  try {
+    const result = await context.env.DB.prepare(`INSERT INTO open_camera_photos (id, wedding_id, session_id, author_name, object_key, content_type, size_bytes)
+      SELECT ?, ?, ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM guest_photos WHERE wedding_id = ?) + (SELECT COUNT(*) FROM open_camera_photos WHERE wedding_id = ?) < ?`)
+      .bind(id, session.wedding_id, session.id, session.author_name, objectKey, photo.type, photo.size, session.wedding_id, session.wedding_id, config.guestCamera.photoLimit).run()
+    if (!result.meta.changes) {
+      await context.env.GUEST_PHOTOS.delete(objectKey)
+      return jsonError(context, 409, 'photo_limit_reached')
+    }
+  } catch (error) {
+    await context.env.GUEST_PHOTOS.delete(objectKey)
+    console.error('open_photo_record_failed', { weddingId: session.wedding_id, error: error instanceof Error ? error.message : 'unknown' })
+    return jsonError(context, 500, 'photo_save_failed')
+  }
+  return context.json({ saved: true, remaining: Math.max(0, config.guestCamera.photoLimit - saved - 1) }, 201)
+})
+
 app.get('/api/invitation/photos', async (context) => {
   const guest = await invitationGuest(context)
   if (!guest) return jsonError(context, 401, 'invitation_invalid')
   const config = parseSiteConfig(guest.published_site_config_json)
   if (!config?.guestCamera?.enabled) return jsonError(context, 404, 'guest_camera_unavailable')
-  const current = await context.env.DB.prepare('SELECT COUNT(*) AS total FROM guest_photos WHERE wedding_id = ?').bind(guest.wedding_id).first()
-  return context.json({ saved: current?.total || 0, limit: config.guestCamera.photoLimit, remaining: Math.max(0, config.guestCamera.photoLimit - (current?.total || 0)), consented: Boolean(guest.photo_consent_at) })
+  const saved = await albumPhotoCount(context, guest.wedding_id)
+  return context.json({ saved, limit: config.guestCamera.photoLimit, remaining: Math.max(0, config.guestCamera.photoLimit - saved), consented: Boolean(guest.photo_consent_at) })
 })
 
 app.post('/api/invitation/photos/consent', async (context) => {
@@ -3215,13 +3349,11 @@ app.post('/api/invitation/photos', async (context) => {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(photo.type)) return jsonError(context, 400, 'unsupported_photo_type')
   const event = await guestCanAccessEvent(context, guest, eventId)
   if (!event) return jsonError(context, 404, 'event_not_found')
+  const fromQrCode = await openCameraPhotoCount(context, guest.wedding_id)
   const current = await context.env.DB.prepare('SELECT COUNT(*) AS total FROM guest_photos WHERE wedding_id = ?').bind(guest.wedding_id).first()
-  if ((current?.total || 0) >= config.guestCamera.photoLimit) return jsonError(context, 409, 'photo_limit_reached')
+  if ((current?.total || 0) + fromQrCode >= config.guestCamera.photoLimit) return jsonError(context, 409, 'photo_limit_reached')
   const bytes = new Uint8Array(await photo.arrayBuffer())
-  const jpeg = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
-  const png = bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71 && bytes[4] === 13 && bytes[5] === 10 && bytes[6] === 26 && bytes[7] === 10
-  const webp = String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP'
-  if (!(photo.type === 'image/jpeg' && jpeg) && !(photo.type === 'image/png' && png) && !(photo.type === 'image/webp' && webp)) return jsonError(context, 400, 'invalid_photo_content')
+  if (!validPhotoUpload(photo, bytes)) return jsonError(context, 400, 'invalid_photo_content')
   const id = crypto.randomUUID()
   const extension = photo.type === 'image/jpeg' ? 'jpg' : photo.type === 'image/png' ? 'png' : 'webp'
   const objectKey = `${guest.wedding_id}/${eventId}/${guest.id}/${id}.${extension}`
@@ -3237,7 +3369,7 @@ app.post('/api/invitation/photos', async (context) => {
       SELECT ?, ?, ?, ?, ?, ?, ? WHERE (
         SELECT COUNT(*) FROM guest_photos WHERE wedding_id = ?
       ) < ?
-    `).bind(id, guest.wedding_id, eventId, guest.id, objectKey, photo.type, photo.size, guest.wedding_id, config.guestCamera.photoLimit).run()
+    `).bind(id, guest.wedding_id, eventId, guest.id, objectKey, photo.type, photo.size, guest.wedding_id, config.guestCamera.photoLimit - fromQrCode).run()
     if (!result.meta.changes) {
       await context.env.GUEST_PHOTOS.delete(objectKey)
       return jsonError(context, 409, 'photo_limit_reached')
@@ -3259,7 +3391,16 @@ app.get('/api/couple/weddings/:weddingId/photos', requireSession, async (context
     FROM guest_photos p JOIN events e ON e.id = p.event_id JOIN guests g ON g.id = p.guest_id
     WHERE p.wedding_id = ? ORDER BY p.created_at DESC
   `).bind(weddingId).all()
-  return context.json({ photos: result.results }, 200, { 'Cache-Control': 'no-store' })
+  let fromQrCode = []
+  try {
+    const open = await context.env.DB.prepare(`SELECT id, NULL AS event_id, 'QR code do casamento' AS event_name, COALESCE(author_name, 'Convidado') AS guest_name, content_type, size_bytes, created_at
+      FROM open_camera_photos WHERE wedding_id = ? ORDER BY created_at DESC`).bind(weddingId).all()
+    fromQrCode = open.results
+  } catch (error) {
+    console.error('open_photo_list_failed', { weddingId, error: error instanceof Error ? error.message : 'unknown' })
+  }
+  const photos = [...result.results, ...fromQrCode].sort((first, second) => String(second.created_at).localeCompare(String(first.created_at)))
+  return context.json({ photos }, 200, { 'Cache-Control': 'no-store' })
 })
 
 app.get('/api/couple/weddings/:weddingId/photos/:photoId/image', requireSession, async (context) => {
@@ -3267,6 +3408,7 @@ app.get('/api/couple/weddings/:weddingId/photos/:photoId/image', requireSession,
   const membership = await weddingMembership(context, weddingId, ['couple_admin'])
   if (!membership || !context.env.GUEST_PHOTOS) return jsonError(context, 404, 'photo_not_found')
   const photo = await context.env.DB.prepare('SELECT object_key, content_type FROM guest_photos WHERE id = ? AND wedding_id = ?').bind(context.req.param('photoId'), weddingId).first()
+    || await context.env.DB.prepare('SELECT object_key, content_type FROM open_camera_photos WHERE id = ? AND wedding_id = ?').bind(context.req.param('photoId'), weddingId).first()
   if (!photo) return jsonError(context, 404, 'photo_not_found')
   const object = await context.env.GUEST_PHOTOS.get(photo.object_key)
   if (!object) return jsonError(context, 404, 'photo_not_found')
@@ -3281,10 +3423,11 @@ app.delete('/api/couple/weddings/:weddingId/photos/:photoId', requireSession, as
   const weddingId = context.req.param('weddingId')
   const membership = await weddingMembership(context, weddingId, ['couple_admin'])
   if (!membership) return jsonError(context, 404, 'wedding_not_found')
-  const photo = await context.env.DB.prepare('SELECT object_key FROM guest_photos WHERE id = ? AND wedding_id = ?').bind(context.req.param('photoId'), weddingId).first()
+  const invited = await context.env.DB.prepare('SELECT object_key FROM guest_photos WHERE id = ? AND wedding_id = ?').bind(context.req.param('photoId'), weddingId).first()
+  const photo = invited || await context.env.DB.prepare('SELECT object_key FROM open_camera_photos WHERE id = ? AND wedding_id = ?').bind(context.req.param('photoId'), weddingId).first()
   if (!photo) return jsonError(context, 404, 'photo_not_found')
   await context.env.DB.batch([
-    context.env.DB.prepare('DELETE FROM guest_photos WHERE id = ? AND wedding_id = ?').bind(context.req.param('photoId'), weddingId),
+    context.env.DB.prepare(invited ? 'DELETE FROM guest_photos WHERE id = ? AND wedding_id = ?' : 'DELETE FROM open_camera_photos WHERE id = ? AND wedding_id = ?').bind(context.req.param('photoId'), weddingId),
     context.env.DB.prepare(`INSERT INTO audit_logs (id, actor_account_id, wedding_id, action, target_type, target_id, details_json)
       VALUES (?, ?, ?, 'guest_photo_deleted', 'guest_photo', ?, '{}')`).bind(crypto.randomUUID(), context.get('session').account_id, weddingId, context.req.param('photoId')),
   ])
@@ -3724,6 +3867,9 @@ app.post('/api/superadmin/weddings/:weddingId/anonymize', requireSession, requir
   await context.env.DB.batch([
     context.env.DB.prepare(`UPDATE weddings SET status = 'deleted', deleted_at = CURRENT_TIMESTAMP, slug = ?, partner_one_name = 'Dados anonimizados', partner_two_name = 'Dados anonimizados', event_date = NULL, event_time = NULL, published_partner_one_name = NULL, published_partner_two_name = NULL, published_event_date = NULL, published_event_time = NULL, site_config_json = '{}', published_site_config_json = '{}', published_events_json = '[]', site_published_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status != 'deleted'`)
       .bind(`removido-${weddingId}`, weddingId),
+    context.env.DB.prepare('DELETE FROM open_camera_photos WHERE wedding_id = ?').bind(weddingId),
+    context.env.DB.prepare('DELETE FROM open_camera_sessions WHERE wedding_id = ?').bind(weddingId),
+    context.env.DB.prepare('DELETE FROM open_camera_links WHERE wedding_id = ?').bind(weddingId),
     context.env.DB.prepare('UPDATE gift_contributions SET guest_id = NULL, payer_name = NULL, message = NULL WHERE wedding_id = ?').bind(weddingId),
     context.env.DB.prepare(`UPDATE gifts SET title = 'Presente anonimizado', description = '', status = 'archived', updated_at = CURRENT_TIMESTAMP WHERE wedding_id = ?`).bind(weddingId),
     context.env.DB.prepare("UPDATE wedding_memberships SET status = 'revoked' WHERE wedding_id = ?").bind(weddingId),

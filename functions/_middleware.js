@@ -106,7 +106,7 @@ export async function onRequest(context) {
     headers.delete('Content-Encoding')
     headers.delete('ETag')
     response = new Response(html, { status: response.status, statusText: response.statusText, headers })
-  } else if (contentType.includes('text/html') && (url.pathname.startsWith('/casamento/') || url.pathname.startsWith('/estudo-') || url.pathname === '/painel/demo' || url.pathname === '/criar-site' || url.pathname === '/cadastro')) {
+  } else if (contentType.includes('text/html') && (url.pathname.startsWith('/casamento/') || url.pathname === '/fotos' || url.pathname.startsWith('/estudo-') || url.pathname === '/painel/demo' || url.pathname === '/criar-site' || url.pathname === '/cadastro')) {
     const headers = new Headers(response.headers)
     headers.set('X-Robots-Tag', 'noindex, nofollow')
     response = new Response(response.body, { status: response.status, statusText: response.statusText, headers })

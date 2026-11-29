@@ -1,0 +1,31 @@
+.open-camera { min-height: 100svh; padding: 20px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #f5f3ed; color: #263b31; font-family: 'DM Sans', system-ui, sans-serif; }
+.open-camera-card { width: min(440px, 100%); padding: 22px; display: grid; gap: 14px; border-radius: 20px; background: #fff; box-shadow: 0 1px 2px rgba(38, 59, 49, .1); text-align: center; }
+.open-camera-card h1 { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; line-height: 1.15; overflow-wrap: anywhere; }
+.open-camera-card p { margin: 0; font-size: 15px; line-height: 1.5; }
+.open-camera-card form, .open-camera-actions { display: grid; gap: 12px; justify-items: stretch; }
+.open-camera-card label { display: grid; gap: 6px; text-align: left; font-size: 14px; font-weight: 600; }
+.open-camera-card input:not([type="checkbox"]) { width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid #c9d1c6; border-radius: 12px; font: 400 16px 'DM Sans', system-ui, sans-serif; }
+.open-camera-card .open-camera-consent { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; line-height: 1.45; }
+.open-camera-consent input { width: 22px; height: 22px; flex: none; accent-color: #3f6455; }
+.open-camera-card button { min-height: 52px; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 999px; font: 700 16px 'DM Sans', system-ui, sans-serif; cursor: pointer; }
+.open-camera-card button:disabled { opacity: .55; cursor: default; }
+.open-camera-primary { background: #3f6455; color: #fff; }
+.open-camera-card .open-camera-shutter { min-height: 150px; flex-direction: column; border-radius: 24px; background: #3f6455; color: #fff; font-size: 20px; }
+.open-camera-secondary { border: 1px solid #c9d1c6 !important; background: #fff; color: #263b31; }
+.open-camera-card .open-camera-sent { display: flex; align-items: center; justify-content: center; gap: 8px; color: #2f4f42; font-weight: 700; }
+.open-camera-card .open-camera-error { color: #8a2f35; font-weight: 600; }
+.open-camera footer { color: #6d726b; font-size: 13px; text-align: center; }
+.open-camera footer a { display: inline-flex; min-height: 44px; align-items: center; color: inherit; }
+
+.camera-qr-card { display: grid; gap: 12px; justify-items: start; }
+.camera-qr-card > p { margin: 0; }
+.camera-qr-ready { width: 100%; display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.camera-qr-ready img { width: 100%; height: auto; border: 1px solid #e3ded3; border-radius: 12px; }
+.camera-qr-ready > div { display: grid; gap: 10px; justify-items: stretch; max-width: 340px; }
+.camera-qr-ready :is(a, button) { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.camera-qr-ready p { margin: 0; }
+@media (max-width: 700px) {
+  .camera-qr-ready { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .camera-qr-ready img { max-width: 230px; }
+  .camera-qr-ready > div { width: 100%; max-width: none; }
+}
