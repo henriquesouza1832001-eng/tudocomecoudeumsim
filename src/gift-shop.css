@@ -98,3 +98,13 @@
 }
 .public-wedding-page .gift-shop .gift-shop-drawer :is(.gift-shop-total strong, .gift-shop-key-card p strong, .gift-shop-items li strong) { color: #1f3b2f; }
 .public-wedding-page .gift-shop .gift-shop-drawer .gift-shop-amount-card :is(span, strong) { color: #fff; }
+
+.gift-shop-layer { font-family: 'DM Sans', system-ui, sans-serif; }
+.gift-shop-layer.gift-shop-layer :is(h3, p, span, strong, button, input, label, li, small, output, b) { font-family: 'DM Sans', system-ui, sans-serif; letter-spacing: normal; text-transform: none; }
+.gift-shop-layer.gift-shop-layer .gift-shop-drawer h3 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.25; color: #263b31; }
+.gift-shop-layer.gift-shop-layer .gift-shop-drawer { height: 100vh; height: 100dvh; }
+.gift-shop-layer .gift-shop-drawer :is(header, footer) { flex: none; }
+.gift-shop-layer .gift-shop-items, .gift-shop-layer .gift-shop-pix { min-height: 0; }
+.gift-shop-layer.gift-shop-layer .gift-shop-drawer .gift-shop-amount-card :is(span, strong) { color: #fff; }
+.gift-shop-layer.gift-shop-layer .gift-shop-drawer :is(.gift-shop-total strong, .gift-shop-key-card p strong, .gift-shop-items li strong) { color: #1f3b2f; }
+.gift-shop-layer.gift-shop-layer .gift-shop-floating, .gift-shop-layer.gift-shop-layer .gift-shop-floating strong, .gift-shop-layer.gift-shop-layer .gift-shop-continue { color: #fff; }

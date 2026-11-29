@@ -707,3 +707,5 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 - O dono pediu fonte e tamanho próprios para o recado da capa: `coverMessageFont` e `coverMessagePt` na configuração do site, opcionais, em listas fechadas. Vazio mantém a aparência do tema.
 
 - Em 29/11/2026 o dono pediu mais presentes prontos: entraram listas de vasilhas e organização, eletrodomésticos, lavanderia, sala e decoração e a categoria Pessoais, com filtro de categoria no catálogo.
+
+- Em 29/11/2026, a pedido do dono: no celular a galeria do convite tem duas fotos por linha, com toque para ampliar; formulários do convite usam escala própria de letras; traje, orientações e cardápio aparecem na seção de traje quando a programação dos eventos está desligada; carrinho e Pix abrem sobre a página inteira.

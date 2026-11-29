@@ -358,6 +358,35 @@ function WeddingInvitationDocument({ theme, animationPreset, style, partnerOneNa
   </main>
 }
 
+function WeddingGalleryGrid({ photos }) {
+  const [openId, setOpenId] = useState(null)
+  const gridRef = useRef(null)
+  const closeRef = useRef(null)
+  const opened = photos.find((photo) => photo.id === openId)
+
+  useEffect(() => {
+    if (!openId) return undefined
+    const owner = gridRef.current?.ownerDocument
+    if (!owner) return undefined
+    const previous = owner.activeElement
+    const overflow = owner.body.style.overflow
+    owner.body.style.overflow = 'hidden'
+    closeRef.current?.focus()
+    const onKey = (event) => { if (event.key === 'Escape') setOpenId(null) }
+    owner.addEventListener('keydown', onKey)
+    return () => {
+      owner.removeEventListener('keydown', onKey)
+      owner.body.style.overflow = overflow
+      previous?.focus?.()
+    }
+  }, [openId])
+
+  return <div className="gallery-grid" ref={gridRef}>
+    {photos.map((photo) => <button type="button" key={photo.id} onClick={() => setOpenId(photo.id)} aria-label={`Ampliar: ${photo.alt}`}><img src={photo.url} alt={photo.alt} loading="lazy" /></button>)}
+    {opened && gridRef.current && createPortal(<div className="gallery-viewer" role="dialog" aria-modal="true" aria-label="Foto ampliada" onClick={() => setOpenId(null)}><button type="button" ref={closeRef} onClick={() => setOpenId(null)}>Fechar</button><img src={opened.url} alt={opened.alt} /></div>, gridRef.current.ownerDocument.body)}
+  </div>
+}
+
 function WeddingInvitationContent({ config, eventDate, eventTime, events, gifts, giftPresentation, mediaUrl, timezone, showGifts, showPix, rsvpSection, wallSection, preview = false, onOpenGifts, onOpenPix, onCopyPix, weddingUrl = '' }) {
   const giftMode = ['inline', 'page', 'hidden'].includes(config?.giftDisplayMode) ? config.giftDisplayMode : 'hidden'
   const pixMode = ['inline', 'page', 'hidden'].includes(config?.pixDisplayMode) ? config.pixDisplayMode : 'hidden'
@@ -379,8 +408,10 @@ function WeddingInvitationContent({ config, eventDate, eventTime, events, gifts,
       {(details.schedule || details.menu || mergedDressCode) && <section className="public-wedding-details">{details.schedule && <article><span className="eyebrow">ORIENTAÇÕES</span><p>{details.schedule}</p></article>}{mergedDressCode && <article id="dress-code"><span className="eyebrow">{sectionTitle('Dress code', 'TRAJE SUGERIDO')}</span><p>{details.dressCode}</p></article>}{details.menu && <article><span className="eyebrow">CARDÁPIO</span><p>{details.menu}</p></article>}</section>}
     </>,
     Cronograma: events.length > 0 && <WeddingDayScheduleSection events={events} timezone={timezone} title={sectionTitle('Cronograma', 'Momentos da celebração')} />,
-    'Dress code': details.dressCode && !(details.schedule || details.menu) && <section className="public-wedding-details" id="dress-code"><article><span className="eyebrow">{sectionTitle('Dress code', 'TRAJE SUGERIDO')}</span><p>{details.dressCode}</p></article></section>,
-    'Galeria de fotos': <div id="fotos-do-casal">{config?.siteCarouselEnabled && carouselPhotos.length > 0 && <WeddingPhotoCarousel photos={carouselPhotos} mediaUrl={mediaUrl} autoplay={Boolean(config.siteCarouselAutoplay)} imageAltTexts={config.imageAltTexts} title={sectionTitle('Galeria de fotos', 'Alguns instantes nossos')} />}{gallery.length > 0 && <section className="public-wedding-gallery">{!config?.siteCarouselEnabled && <span className="eyebrow">{sectionTitle('Galeria de fotos', 'FOTOS DO CASAL')}</span>}<div>{gallery.map((id) => mediaUrl(id) && <img key={id} src={mediaUrl(id)} alt={imageAltText(config, id, 'Foto do casal')} />)}</div></section>}</div>,
+    'Dress code': (config?.enabledSections || []).includes('Eventos')
+      ? details.dressCode && !(details.schedule || details.menu) && <section className="public-wedding-details" id="dress-code"><article><span className="eyebrow">{sectionTitle('Dress code', 'TRAJE SUGERIDO')}</span><p>{details.dressCode}</p></article></section>
+      : (details.dressCode || details.schedule || details.menu) && <section className="public-wedding-details" id="dress-code">{details.dressCode && <article><span className="eyebrow">{sectionTitle('Dress code', 'TRAJE SUGERIDO')}</span><p>{details.dressCode}</p></article>}{details.schedule && <article><span className="eyebrow">ORIENTAÇÕES</span><p>{details.schedule}</p></article>}{details.menu && <article><span className="eyebrow">CARDÁPIO</span><p>{details.menu}</p></article>}</section>,
+    'Galeria de fotos': <div id="fotos-do-casal">{config?.siteCarouselEnabled && carouselPhotos.length > 0 && <WeddingPhotoCarousel photos={carouselPhotos} mediaUrl={mediaUrl} autoplay={Boolean(config.siteCarouselAutoplay)} imageAltTexts={config.imageAltTexts} title={sectionTitle('Galeria de fotos', 'Alguns instantes nossos')} />}{gallery.length > 0 && <section className="public-wedding-gallery">{!config?.siteCarouselEnabled && <span className="eyebrow">{sectionTitle('Galeria de fotos', 'FOTOS DO CASAL')}</span>}<WeddingGalleryGrid photos={gallery.map((id) => ({ id, url: mediaUrl(id), alt: imageAltText(config, id, 'Foto do casal') })).filter((photo) => photo.url)} /></section>}</div>,
     'Lista de presentes': (showGifts || showPix) && <div className="public-wedding-giving-sections">{showGifts && (giftMode === 'inline' ? <PublicGiftList gifts={gifts} presentation={giftPresentation} mediaUrl={mediaUrl} imageAltTexts={config?.imageAltTexts} title={sectionTitle('Lista de presentes', 'Um carinho para os noivos')} pix={config?.pix} preview={preview} /> : <section className="public-wedding-display-cta"><span className="eyebrow">LISTA DE PRESENTES</span><h2>{sectionTitle('Lista de presentes', 'Um carinho para os noivos')}</h2>{preview ? <button className="button-primary" type="button" onClick={onOpenGifts}>Ver lista de presentes <ArrowRight size={15} /></button> : <a className="button-primary" href={`${weddingUrl}?pagina=presentes`}>Ver lista de presentes <ArrowRight size={15} /></a>}</section>)}{showPix && (pixMode === 'inline' ? <WeddingPixSection pix={config?.pix || {}} title={sectionTitle('Lista de presentes', 'Um presente com carinho')} preview={preview} onCopy={onCopyPix} /> : <section className="public-wedding-display-cta"><span className="eyebrow">UM PRESENTE COM CARINHO</span><h2>{sectionTitle('Lista de presentes', 'Um presente com carinho')}</h2>{preview ? <button className="button-primary" type="button" onClick={onOpenPix}>Presentear via Pix <ArrowRight size={15} /></button> : <a className="button-primary" href={`${weddingUrl}?pagina=pix`}>Presentear via Pix <ArrowRight size={15} /></a>}</section>)}</div>,
     'Hospedagem e dicas': <WeddingEditorialSection id="hospedagem" label="HOSPEDAGEM E DICAS" title={sectionTitle('Hospedagem e dicas')} body={config?.sectionContent?.['Hospedagem e dicas']?.['pt-BR']?.body} />,
     'Perguntas frequentes': <WeddingEditorialSection id="perguntas-frequentes" label="PERGUNTAS FREQUENTES" title={sectionTitle('Perguntas frequentes')} body={config?.sectionContent?.['Perguntas frequentes']?.['pt-BR']?.body} />,

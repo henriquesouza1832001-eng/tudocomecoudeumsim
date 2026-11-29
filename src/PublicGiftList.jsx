@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ArrowLeft, Check, Copy, ShoppingBag, Trash2, X } from 'lucide-react'
 import { giftCartTotalCents, parseGiftAmountCents } from './gift-cart.js'
 import { GiftPicture } from './gift-images.jsx'
@@ -19,6 +20,7 @@ export default function PublicGiftList({ gifts, presentation = {}, mediaUrl = ()
   const [copied, setCopied] = useState(false)
   const pixInputRef = useRef(null)
   const drawerRef = useRef(null)
+  const sectionRef = useRef(null)
   const activeGifts = gifts.filter((gift) => !gift.status || gift.status === 'active')
   const categoryFor = (gift) => presentation[gift.id]?.category || 'Outros'
   const categories = [...new Set(activeGifts.map(categoryFor))]
@@ -99,7 +101,9 @@ export default function PublicGiftList({ gifts, presentation = {}, mediaUrl = ()
     }
   }
 
-  return <section className="public-wedding-gifts gift-shop" id={id}>
+  const overlay = (content) => sectionRef.current ? createPortal(<div className="gift-shop gift-shop-layer">{content}</div>, sectionRef.current.ownerDocument.body) : null
+
+  return <section className="public-wedding-gifts gift-shop" id={id} ref={sectionRef}>
     <span className="eyebrow">Com carinho</span>
     <h2>{title || 'Lista de presentes'}</h2>
     <p className="gift-cart-intro">Escolha os presentes e, no final, transfira o total por Pix direto para os noivos.</p>
@@ -119,8 +123,8 @@ export default function PublicGiftList({ gifts, presentation = {}, mediaUrl = ()
     })}</ul>
     {filtered.length > visible.length && <button type="button" className="gift-shop-more" onClick={() => setVisibleCount((current) => current + PAGE_SIZE)}>Ver mais presentes</button>}
     {cartError && !open && <p className="admin-form-error" role="alert">{cartError}</p>}
-    {cart.length > 0 && !open && <button type="button" className="gift-shop-floating" onClick={() => setPanel('cart')}><ShoppingBag size={18} aria-hidden="true" /> Seus presentes ({itemCount}) <strong>{brl(totalCents)}</strong></button>}
-    {open && cart.length > 0 && <div className="gift-shop-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setPanel('') }}>
+    {cart.length > 0 && !open && overlay(<button type="button" className="gift-shop-floating" onClick={() => setPanel('cart')}><ShoppingBag size={18} aria-hidden="true" /> Seus presentes ({itemCount}) <strong>{brl(totalCents)}</strong></button>)}
+    {open && cart.length > 0 && overlay(<div className="gift-shop-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setPanel('') }}>
       <aside className="gift-shop-drawer" role="dialog" aria-modal="true" aria-labelledby={`${id}-drawer-title`} ref={drawerRef}>
         <header>
           {panel === 'pix' ? <button type="button" className="gift-shop-round" onClick={() => setPanel('cart')} aria-label="Voltar aos seus presentes"><ArrowLeft size={19} aria-hidden="true" /></button> : <span />}
@@ -154,6 +158,6 @@ export default function PublicGiftList({ gifts, presentation = {}, mediaUrl = ()
           <small>A transferência vai direto para o casal. Este site não recebe nem confirma o pagamento.</small>
         </div>}
       </aside>
-    </div>}
+    </div>)}
   </section>
 }
