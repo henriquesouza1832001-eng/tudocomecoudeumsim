@@ -5,7 +5,7 @@ import './NavigationConcepts.css'
 
 const areas = [
   { title: 'Convite', items: [{ label: 'Personalizar', icon: Paintbrush }, { label: 'Eventos', icon: CalendarDays }] },
-  { title: 'Convidados', items: [{ label: 'Lista e confirmações', icon: Users }, { label: 'Padrinhos', icon: Heart }, { label: 'Equipe', icon: ListChecks }] },
+  { title: 'Convidados', items: [{ label: 'Lista e confirmações', icon: Users }, { label: 'Equipe', icon: ListChecks }] },
   { title: 'Organização', items: [{ label: 'Despesas', icon: Wallet }, { label: 'Presentes', icon: Gift }, { label: 'Álbum', icon: Camera }] },
 ]
 
