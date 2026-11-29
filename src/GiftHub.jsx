@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronLeft, Gift, ListChecks, PencilLine, PiggyBank, Plus, ShoppingBag, X } from 'lucide-react'
+import { ChevronLeft, Gift, Plus, X } from 'lucide-react'
 import { GIFT_PRESETS, PRESET_CATEGORIES, presetTotalCents } from './gift-presets.js'
 import { GiftPicture } from './gift-images.jsx'
+import { giftPhotoFor, giftPhotoPath } from './gift-photos.js'
 import './gift-hub.css'
 import './gift-shop.css'
 
 const GIFT_LIMIT = 60
 const brl = (cents) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100)
 
-const LIST_COVERS = { Casa: 'album-mesa', 'Lua de mel': 'fechamento', 'Experiências': 'hero-casal', Outros: 'painel-presentes' }
+const LIST_COVERS = { 'lua-de-mel': 'cota-da-lua-de-mel', 'casa-nova': 'cota-para-a-casa-nova', cozinha: 'conjunto-de-panelas', experiencias: 'curso-para-fazer-juntos', 'quarto-do-casal': 'edredom-e-cobertor', 'viagem-praia': 'diaria-em-pousada-na-praia', 'viagem-internacional': 'passagem-aerea-parte-do-valor', 'area-gourmet': 'kit-churrasco', 'ate-200': 'cota-simbolica', favoritos: 'buque-de-flores' }
 
 function PresetCover({ preset }) {
-  return <span className="gift-preset-cover" style={{ backgroundImage: `url('/images/fotos/${LIST_COVERS[preset.category] || 'painel-presentes'}.webp')` }} aria-hidden="true" />
+  const image = LIST_COVERS[preset.id] ? giftPhotoPath(LIST_COVERS[preset.id]) : giftPhotoFor(preset.items[0].title)
+  return <span className="gift-preset-cover" style={{ backgroundImage: `url('${image}')` }} aria-hidden="true" />
 }
 
 const normalizeTitle = (title) => title.trim().toLocaleLowerCase('pt-BR')
@@ -97,10 +99,10 @@ export default function GiftHub({ gifts, pix, pixEnabled, pixValid, displayLabel
   const [catalogOpen, setCatalogOpen] = useState(false)
   const active = gifts.filter((gift) => gift.status === 'active')
   const actions = [
-    { id: 'preset', icon: ListChecks, label: 'Adicionar lista pré-pronta', run: () => setPresetOpen(true) },
-    { id: 'catalog', icon: ShoppingBag, label: 'Adicionar presente do catálogo', run: () => setCatalogOpen(true) },
-    { id: 'fixed', icon: PencilLine, label: 'Crie presente do seu jeito', run: () => onStart('fixed') },
-    { id: 'free', icon: PiggyBank, label: 'Receber contribuição livre', run: () => onStart('free') },
+    { id: 'preset', photo: 'jogo-de-pratos', label: 'Adicionar lista pré-pronta', run: () => setPresetOpen(true) },
+    { id: 'catalog', photo: 'cafeteira', label: 'Adicionar presente do catálogo', run: () => setCatalogOpen(true) },
+    { id: 'fixed', photo: 'presente', label: 'Crie presente do seu jeito', run: () => onStart('fixed') },
+    { id: 'free', photo: 'cota-simbolica', label: 'Receber contribuição livre', run: () => onStart('free') },
   ]
 
   return <section className="gift-hub" aria-labelledby="gift-hub-title">
@@ -122,7 +124,7 @@ export default function GiftHub({ gifts, pix, pixEnabled, pixValid, displayLabel
         <button type="button" className="gift-summary-button" disabled={saving || !pixValid} onClick={onSavePix}>{saving ? 'Salvando…' : pixEnabled ? 'Salvar e publicar' : 'Ativar Pix e publicar'}</button>
       </aside>
     </div>
-    <ul className="gift-hub-actions">{actions.map((action) => <li key={action.id}><button type="button" id={`gift-open-${action.id}`} className="gift-action-card" onClick={action.run} disabled={busy}><span className={`gift-action-icon gift-action-icon-${action.id}`} aria-hidden="true"><action.icon size={30} strokeWidth={1.6} /></span><span className="gift-action-label">{action.label}</span><span className="gift-action-plus" aria-hidden="true"><Plus size={22} /></span></button></li>)}</ul>
+    <ul className="gift-hub-actions">{actions.map((action) => <li key={action.id}><button type="button" id={`gift-open-${action.id}`} className="gift-action-card" onClick={action.run} disabled={busy}><img className="gift-action-photo" src={`/images/presentes/${action.photo}.webp`} alt="" /><span className="gift-action-label">{action.label}</span><span className="gift-action-plus" aria-hidden="true"><Plus size={22} /></span></button></li>)}</ul>
     {presetOpen && <PresetDialog gifts={gifts} busy={busy} onClose={() => setPresetOpen(false)} onAdd={onAddPreset} />}
     {catalogOpen && <CatalogDialog gifts={gifts} busy={busy} onClose={() => setCatalogOpen(false)} onAdd={onAddPreset} />}
   </section>

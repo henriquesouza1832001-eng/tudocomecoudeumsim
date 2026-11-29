@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Copy, ShoppingCart, Trash2, X } from 'lucide-react'
+import { ArrowLeft, Check, Copy, ShoppingBag, Trash2, X } from 'lucide-react'
 import { giftCartTotalCents, parseGiftAmountCents } from './gift-cart.js'
 import { GiftPicture } from './gift-images.jsx'
 import { resolveImageAlt } from './photo-alt.js'
@@ -11,37 +11,55 @@ const hasFixedAmount = (gift) => gift.gift_type === 'fixed' && Number.isSafeInte
 
 export default function PublicGiftList({ gifts, presentation = {}, mediaUrl = () => '', imageAltTexts = {}, title, pix = {}, preview = false, id = 'presentes' }) {
   const [selectedCategory, setSelectedCategory] = useState('Todas')
-  const [order, setOrder] = useState('list')
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const [customAmounts, setCustomAmounts] = useState({})
   const [cart, setCart] = useState([])
-  const [showPix, setShowPix] = useState(false)
+  const [panel, setPanel] = useState('')
   const [cartError, setCartError] = useState('')
   const [copied, setCopied] = useState(false)
   const pixInputRef = useRef(null)
-  const dialogRef = useRef(null)
-  const cartRef = useRef(null)
+  const drawerRef = useRef(null)
   const activeGifts = gifts.filter((gift) => !gift.status || gift.status === 'active')
   const categoryFor = (gift) => presentation[gift.id]?.category || 'Outros'
   const categories = [...new Set(activeGifts.map(categoryFor))]
   const filtered = selectedCategory === 'Todas' ? activeGifts : activeGifts.filter((gift) => categoryFor(gift) === selectedCategory)
-  const price = (gift) => hasFixedAmount(gift) ? gift.amount_cents : Number.MAX_SAFE_INTEGER
-  const ordered = order === 'list' ? filtered : [...filtered].sort((first, second) => order === 'price-asc' ? price(first) - price(second) : price(second) - price(first))
-  const visible = ordered.slice(0, visibleCount)
+  const visible = filtered.slice(0, visibleCount)
   const pixReady = Boolean(pix.enabled && pix.key?.trim())
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0)
   const totalCents = giftCartTotalCents(cart)
+  const open = Boolean(panel)
 
   useEffect(() => {
-    if (!showPix) return undefined
-    const dialog = dialogRef.current
-    const owner = dialog?.ownerDocument
-    const previous = owner?.activeElement
-    dialog?.querySelector('button')?.focus()
-    const onKey = (event) => { if (event.key === 'Escape') setShowPix(false) }
-    owner?.addEventListener('keydown', onKey)
-    return () => { owner?.removeEventListener('keydown', onKey); previous?.focus?.() }
-  }, [showPix])
+    if (!open) return undefined
+    const drawer = drawerRef.current
+    const owner = drawer?.ownerDocument
+    if (!owner) return undefined
+    const previous = owner.activeElement
+    const overflow = owner.body.style.overflow
+    owner.body.style.overflow = 'hidden'
+    drawer.querySelector('button')?.focus()
+    const onKey = (event) => {
+      if (event.key === 'Escape') setPanel('')
+      if (event.key !== 'Tab') return
+      const focusable = [...drawer.querySelectorAll('button:not([disabled]), input:not([disabled])')]
+      if (!focusable.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && owner.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && owner.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    owner.addEventListener('keydown', onKey)
+    return () => {
+      owner.removeEventListener('keydown', onKey)
+      owner.body.style.overflow = overflow
+      previous?.focus?.()
+    }
+  }, [open])
 
   function addToCart(gift) {
     const fixed = hasFixedAmount(gift)
@@ -51,16 +69,17 @@ export default function PublicGiftList({ gifts, presentation = {}, mediaUrl = ()
       return
     }
     setCartError('')
-    setCart((current) => current.some((item) => item.giftId === gift.id) ? current : [...current, { giftId: gift.id, title: gift.title, amountCents, quantity: 1, variable: !fixed }])
+    setCart((current) => current.some((item) => item.giftId === gift.id) ? current : [...current, { giftId: gift.id, title: gift.title, amountCents, quantity: 1 }])
   }
 
-  function updateCartItem(giftId, change) {
-    setCart((current) => current.map((item) => item.giftId === giftId ? { ...item, ...change } : item))
+  function updateQuantity(giftId, value) {
+    const quantity = Math.min(20, Math.max(1, Math.trunc(Number(value)) || 1))
+    setCart((current) => current.map((item) => item.giftId === giftId ? { ...item, quantity } : item))
   }
 
   function removeFromCart(giftId) {
     setCart((current) => current.filter((item) => item.giftId !== giftId))
-    setShowPix(false)
+    if (cart.length <= 1) setPanel('')
   }
 
   async function copyPixKey() {
@@ -84,49 +103,57 @@ export default function PublicGiftList({ gifts, presentation = {}, mediaUrl = ()
     <span className="eyebrow">Com carinho</span>
     <h2>{title || 'Lista de presentes'}</h2>
     <p className="gift-cart-intro">Escolha os presentes e, no final, transfira o total por Pix direto para os noivos.</p>
-    {activeGifts.length > 4 && <div className="gift-shop-toolbar">
-      {categories.length > 1 && <label>Categoria<select value={selectedCategory} onChange={(event) => { setSelectedCategory(event.target.value); setVisibleCount(PAGE_SIZE) }}><option value="Todas">Todas</option>{categories.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>}
-      <label>Ordenar por<select value={order} onChange={(event) => setOrder(event.target.value)}><option value="list">Sugestão dos noivos</option><option value="price-asc">Menor valor</option><option value="price-desc">Maior valor</option></select></label>
-    </div>}
+    {categories.length > 1 && <div className="gift-shop-filters" role="group" aria-label="Filtrar presentes por categoria">{['Todas', ...categories].map((category) => <button type="button" key={category} aria-pressed={selectedCategory === category} onClick={() => { setSelectedCategory(category); setVisibleCount(PAGE_SIZE) }}>{category}</button>)}</div>}
     <ul className="gift-shop-grid">{visible.map((gift) => {
       const photoId = presentation[gift.id]?.photoId
       const inCart = cart.some((item) => item.giftId === gift.id)
       return <li className="gift-shop-card" key={gift.id}>
-        <GiftPicture title={gift.title} image={photoId ? mediaUrl(photoId) : ''} alt={resolveImageAlt(imageAltTexts[photoId]?.['pt-BR'], `Foto do presente: ${gift.title}`)} />
+        <GiftPicture title={gift.title} image={photoId ? mediaUrl(photoId) : ''} alt={photoId ? resolveImageAlt(imageAltTexts[photoId]?.['pt-BR'], `Foto do presente: ${gift.title}`) : ''} />
         <div className="gift-shop-card-body">
           <h3>{gift.title}</h3>
           <strong>{hasFixedAmount(gift) ? brl(gift.amount_cents) : 'Valor livre'}</strong>
           {!hasFixedAmount(gift) && <label className="gift-shop-amount">Quanto deseja dar (R$)<input inputMode="decimal" disabled={preview || inCart} value={customAmounts[gift.id] || ''} onChange={(event) => setCustomAmounts((current) => ({ ...current, [gift.id]: event.target.value }))} placeholder="50,00" /></label>}
-          <button type="button" className="gift-shop-choose" disabled={preview || !pixReady} aria-pressed={inCart} onClick={() => inCart ? removeFromCart(gift.id) : addToCart(gift)}>{inCart ? <><Check size={15} aria-hidden="true" /> Escolhido</> : 'Presentear'}</button>
+          <button type="button" className="gift-shop-choose" disabled={preview || !pixReady} aria-pressed={inCart} onClick={() => inCart ? removeFromCart(gift.id) : addToCart(gift)}>{inCart ? <><Check size={14} aria-hidden="true" /> Escolhido</> : 'Presentear'}</button>
         </div>
       </li>
     })}</ul>
-    {ordered.length > visible.length && <button type="button" className="gift-shop-more" onClick={() => setVisibleCount((current) => current + PAGE_SIZE)}>Ver mais presentes</button>}
-    {cartError && !showPix && <p className="admin-form-error" role="alert">{cartError}</p>}
-    {cart.length > 0 && <section className="gift-shop-cart" ref={cartRef} aria-label="Seus presentes">
-      <h3>Seus presentes</h3>
-      <ul>{cart.map((item) => <li key={item.giftId}>
-        <button type="button" className="gift-shop-remove" onClick={() => removeFromCart(item.giftId)} aria-label={`Remover ${item.title}`}><Trash2 size={17} aria-hidden="true" /></button>
-        <span>{item.title}</span>
-        <label>Qtd.<input type="number" min="1" max="20" step="1" value={item.quantity} onChange={(event) => updateCartItem(item.giftId, { quantity: Math.min(20, Math.max(1, Math.trunc(Number(event.target.value)) || 1)) })} /></label>
-        <strong>{brl(item.amountCents * item.quantity)}</strong>
-      </li>)}</ul>
-      <p className="gift-shop-total"><span>Total</span><strong>{brl(totalCents)}</strong></p>
-      <button type="button" className="gift-shop-continue" disabled={!pixReady || totalCents <= 0} onClick={() => setShowPix(true)}>Continuar para o Pix</button>
-    </section>}
-    {cart.length > 0 && !showPix && <button type="button" className="gift-shop-floating" onClick={() => cartRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}><ShoppingCart size={17} aria-hidden="true" /> {itemCount} · {brl(totalCents)}</button>}
-    {showPix && pixReady && <div className="gift-shop-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowPix(false) }}>
-      <section className="gift-shop-pix" role="dialog" aria-modal="true" aria-labelledby={`${id}-pix-title`} ref={dialogRef}>
-        <button type="button" className="gift-shop-close" onClick={() => setShowPix(false)} aria-label="Fechar"><X size={20} aria-hidden="true" /></button>
-        <h3 id={`${id}-pix-title`}>Pix dos noivos</h3>
-        <p className="gift-shop-pix-total">Total a transferir: <strong>{brl(totalCents)}</strong></p>
-        <ol><li>Copie a chave Pix.</li><li>Abra o aplicativo do seu banco.</li><li>Cole a chave, informe o valor e confira o titular.</li></ol>
-        {pix.holderName && <p className="gift-shop-holder">Titular: <strong>{pix.holderName}</strong></p>}
-        <label>Chave Pix<input ref={pixInputRef} readOnly value={pix.key} onFocus={(event) => event.target.select()} /></label>
-        <button type="button" className="gift-shop-continue" onClick={copyPixKey}><Copy size={16} aria-hidden="true" /> {copied ? 'Chave copiada' : 'Copiar chave Pix'}</button>
-        {cartError && <p className="admin-form-error" role="alert">{cartError}</p>}
-        <small>A transferência é feita no seu banco, direto para o casal. Este site não recebe nem confirma o pagamento.</small>
-      </section>
+    {filtered.length > visible.length && <button type="button" className="gift-shop-more" onClick={() => setVisibleCount((current) => current + PAGE_SIZE)}>Ver mais presentes</button>}
+    {cartError && !open && <p className="admin-form-error" role="alert">{cartError}</p>}
+    {cart.length > 0 && !open && <button type="button" className="gift-shop-floating" onClick={() => setPanel('cart')}><ShoppingBag size={18} aria-hidden="true" /> Seus presentes ({itemCount}) <strong>{brl(totalCents)}</strong></button>}
+    {open && cart.length > 0 && <div className="gift-shop-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setPanel('') }}>
+      <aside className="gift-shop-drawer" role="dialog" aria-modal="true" aria-labelledby={`${id}-drawer-title`} ref={drawerRef}>
+        <header>
+          {panel === 'pix' ? <button type="button" className="gift-shop-round" onClick={() => setPanel('cart')} aria-label="Voltar aos seus presentes"><ArrowLeft size={19} aria-hidden="true" /></button> : <span />}
+          <h3 id={`${id}-drawer-title`}>{panel === 'pix' ? 'Pix dos noivos' : 'Seus presentes'}</h3>
+          <button type="button" className="gift-shop-round" onClick={() => setPanel('')} aria-label="Fechar"><X size={19} aria-hidden="true" /></button>
+        </header>
+        {panel === 'cart' ? <>
+          <ul className="gift-shop-items">{cart.map((item) => <li key={item.giftId}>
+            <GiftPicture title={item.title} image={presentation[item.giftId]?.photoId ? mediaUrl(presentation[item.giftId].photoId) : ''} />
+            <div>
+              <span>{item.title}</span>
+              <strong>{brl(item.amountCents * item.quantity)}</strong>
+              <div className="gift-shop-quantity"><button type="button" onClick={() => updateQuantity(item.giftId, item.quantity - 1)} disabled={item.quantity <= 1} aria-label={`Diminuir ${item.title}`}>−</button><output>{item.quantity}</output><button type="button" onClick={() => updateQuantity(item.giftId, item.quantity + 1)} disabled={item.quantity >= 20} aria-label={`Aumentar ${item.title}`}>+</button></div>
+            </div>
+            <button type="button" className="gift-shop-remove" onClick={() => removeFromCart(item.giftId)} aria-label={`Remover ${item.title}`}><Trash2 size={17} aria-hidden="true" /></button>
+          </li>)}</ul>
+          <footer>
+            <p className="gift-shop-total"><span>Total</span><strong>{brl(totalCents)}</strong></p>
+            <button type="button" className="gift-shop-continue" disabled={!pixReady || totalCents <= 0} onClick={() => setPanel('pix')}>Continuar para o Pix</button>
+            <button type="button" className="gift-shop-link" onClick={() => setPanel('')}>Escolher mais presentes</button>
+          </footer>
+        </> : <div className="gift-shop-pix">
+          <div className="gift-shop-amount-card"><span>Valor a transferir</span><strong>{brl(totalCents)}</strong></div>
+          <div className="gift-shop-key-card">
+            {pix.holderName && <p><span>Quem recebe</span><strong>{pix.holderName}</strong></p>}
+            <label>Chave Pix<input ref={pixInputRef} readOnly value={pix.key} onFocus={(event) => event.target.select()} /></label>
+            <button type="button" className="gift-shop-continue" onClick={copyPixKey}>{copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />} {copied ? 'Chave copiada' : 'Copiar chave Pix'}</button>
+          </div>
+          {cartError && <p className="admin-form-error" role="alert">{cartError}</p>}
+          <ol><li><b>1</b> Copie a chave</li><li><b>2</b> Abra o app do seu banco e escolha Pix</li><li><b>3</b> Cole a chave, digite o valor e confira o nome</li></ol>
+          <small>A transferência vai direto para o casal. Este site não recebe nem confirma o pagamento.</small>
+        </div>}
+      </aside>
     </div>}
   </section>
 }

@@ -1,56 +1,64 @@
-.gift-picture { width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center; object-fit: cover; }
-.gift-picture-terra { color: #8a4a2c; background: #f4e3d7; }
-.gift-picture-sand { color: #7a6334; background: #f2ead6; }
-.gift-picture-wine { color: #8a2f35; background: #f6e1e2; }
-.gift-picture-blue { color: #3f5a7a; background: #e2e9f2; }
-.gift-picture-sky { color: #2f6578; background: #ddeef2; }
-.gift-picture-green { color: #35594a; background: #e0ede6; }
-.gift-picture-rose { color: #8d4260; background: #f5e2ea; }
+.gift-picture { width: 100%; aspect-ratio: 4 / 3; display: block; object-fit: cover; background: #efeae0; }
 
-.public-wedding-page .gift-shop .gift-shop-toolbar { width: min(560px, 100%); margin: 0 auto 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.gift-shop .gift-shop-toolbar label { flex: 1 1 150px; display: grid; gap: 4px; text-align: left; font-size: 13px; }
-.gift-shop .gift-shop-toolbar select { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--forest, #3f5347) 30%, transparent); border-radius: 12px; background: #fff; color: #2c332d; font-size: 15px; }
-.gift-shop .gift-shop-grid { width: min(1080px, 100%); margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; list-style: none; }
-.gift-shop .gift-shop-card { min-width: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background: #fff; color: #2c332d; box-shadow: 0 4px 16px rgba(30, 40, 32, .1); text-align: center; }
-.gift-shop .gift-shop-card-body { flex: 1; padding: 12px; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
-.gift-shop .gift-shop-card h3 { margin: 0; font-family: var(--font-body, 'DM Sans', sans-serif); font-size: 15px; font-weight: 500; line-height: 1.3; color: #2c332d; overflow-wrap: anywhere; }
-.gift-shop .gift-shop-card-body > strong { font-size: 17px; }
-.gift-shop .gift-shop-amount { display: grid; gap: 4px; font-size: 12.5px; }
-.gift-shop .gift-shop-amount input { width: 100%; min-height: 44px; border: 1px solid #c9d1c6; border-radius: 10px; text-align: center; font-size: 16px; }
-.gift-shop .gift-shop-choose, .gift-shop .gift-shop-more { min-height: 44px; margin-top: auto; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--forest, #3f6455); border-radius: 999px; background: #fff; color: var(--forest, #3f6455); font-weight: 600; font-size: 14px; cursor: pointer; }
+.gift-shop .gift-shop-filters { margin: 0 auto 16px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.gift-shop .gift-shop-filters button { min-height: 40px; padding: 0 16px; border: 1px solid color-mix(in srgb, var(--forest, #3f6455) 30%, transparent); border-radius: 999px; background: transparent; color: inherit; font-size: 13.5px; cursor: pointer; }
+.gift-shop .gift-shop-filters button[aria-pressed="true"] { border-color: var(--forest, #3f6455); background: var(--forest, #3f6455); color: #fff; }
+.public-wedding-page .gift-shop .gift-shop-grid, .gift-shop .gift-shop-grid { width: min(940px, 100%); margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; list-style: none; }
+.gift-shop .gift-shop-card { min-width: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: #fff; color: #2c332d; box-shadow: 0 3px 12px rgba(30, 40, 32, .09); text-align: center; }
+.gift-shop .gift-shop-card-body { flex: 1; padding: 8px; display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.gift-shop .gift-shop-card h3 { min-height: 2.5em; margin: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-body, 'DM Sans', sans-serif); font-size: 13px; font-weight: 500; line-height: 1.25; color: #2c332d; overflow-wrap: anywhere; }
+.gift-shop .gift-shop-card-body > strong { font-size: 14.5px; }
+.gift-shop .gift-shop-amount { display: grid; gap: 3px; font-size: 11.5px; }
+.gift-shop .gift-shop-amount input { width: 100%; min-height: 40px; border: 1px solid #c9d1c6; border-radius: 10px; text-align: center; font-size: 16px; }
+.gift-shop .gift-shop-choose, .gift-shop .gift-shop-more { min-height: 40px; margin-top: auto; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid var(--forest, #3f6455); border-radius: 999px; background: #fff; color: var(--forest, #3f6455); font-weight: 600; font-size: 13px; cursor: pointer; }
 .gift-shop .gift-shop-choose[aria-pressed="true"] { background: var(--forest, #3f6455); color: #fff; }
 .gift-shop .gift-shop-choose:disabled { opacity: .55; cursor: default; }
-.gift-shop .gift-shop-more { margin: 18px auto 0; display: flex; background: transparent; }
-.gift-shop .gift-shop-cart { width: min(560px, 100%); margin: 22px auto 0; padding: 18px; display: grid; gap: 12px; border-radius: 20px; background: #fff; color: #2c332d; box-shadow: 0 8px 28px rgba(30, 40, 32, .14); text-align: left; }
-.gift-shop .gift-shop-cart h3 { margin: 0; text-align: center; font-size: 19px; color: #2c332d; }
-.gift-shop .gift-shop-cart ul { margin: 0; padding: 0; list-style: none; }
-.gift-shop .gift-shop-cart li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: 'remove name price' 'remove quantity price'; align-items: center; gap: 2px 8px; padding: 10px 0; border-bottom: 1px solid #ece7dc; }
-.gift-shop .gift-shop-remove { grid-area: remove; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: #a33a45; cursor: pointer; }
-.gift-shop .gift-shop-cart li > span { grid-area: name; font-size: 14.5px; overflow-wrap: anywhere; }
-.gift-shop .gift-shop-cart li > label { grid-area: quantity; display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
-.gift-shop .gift-shop-cart li input { width: 64px; min-height: 36px; border: 1px solid #c9d1c6; border-radius: 8px; text-align: center; font-size: 16px; }
-.gift-shop .gift-shop-cart li > strong { grid-area: price; font-size: 15px; }
-.gift-shop .gift-shop-total { margin: 0; display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; }
-.gift-shop .gift-shop-continue { min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; background: #3f7d58; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+.gift-shop .gift-shop-more { margin: 16px auto 0; display: flex; background: transparent; }
+
+.gift-shop .gift-shop-floating { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 90; max-width: calc(100vw - 24px); min-height: 52px; padding: 0 22px; display: flex; align-items: center; gap: 10px; border: 0; border-radius: 999px; background: #263b31; color: #fff; font-size: 14.5px; white-space: nowrap; box-shadow: 0 10px 28px rgba(20, 28, 22, .35); transform: translateX(-50%); cursor: pointer; }
+.gift-shop .gift-shop-backdrop { position: fixed; inset: 0; z-index: 120; display: flex; justify-content: flex-end; background: rgba(20, 24, 20, .55); }
+.gift-shop .gift-shop-drawer { width: min(420px, 100%); height: 100%; display: flex; flex-direction: column; background: #f7f5ef; color: #2c332d; text-align: left; box-shadow: -12px 0 40px rgba(0, 0, 0, .22); animation: gift-drawer-in .22s ease-out; }
+@keyframes gift-drawer-in { from { transform: translateX(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .gift-shop .gift-shop-drawer { animation: none; } }
+.gift-shop .gift-shop-drawer header { padding: 12px 14px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; border-bottom: 1px solid #e6e0d4; background: #fff; }
+.gift-shop .gift-shop-drawer h3 { margin: 0; font-size: 20px; text-align: center; color: #2c332d; }
+.gift-shop .gift-shop-round { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #f2f0ea; color: #2c332d; cursor: pointer; }
+.gift-shop .gift-shop-items { flex: 1; margin: 0; padding: 12px 14px; display: grid; align-content: start; gap: 10px; overflow: auto; list-style: none; }
+.gift-shop .gift-shop-items li { display: grid; grid-template-columns: 72px minmax(0, 1fr) 44px; align-items: center; gap: 10px; padding: 8px; border-radius: 14px; background: #fff; }
+.gift-shop .gift-shop-items li > .gift-picture { width: 72px; aspect-ratio: 1; border-radius: 10px; }
+.gift-shop .gift-shop-items li > div { min-width: 0; display: grid; gap: 3px; }
+.gift-shop .gift-shop-items li span { font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.gift-shop .gift-shop-items li strong { font-size: 15px; }
+.gift-shop .gift-shop-quantity { display: flex; align-items: center; gap: 4px; }
+.gift-shop .gift-shop-quantity button { width: 34px; height: 34px; border: 1px solid #d5d0c4; border-radius: 50%; background: #fff; color: #2c332d; font-size: 17px; line-height: 1; cursor: pointer; }
+.gift-shop .gift-shop-quantity button:disabled { opacity: .4; cursor: default; }
+.gift-shop .gift-shop-quantity output { min-width: 28px; text-align: center; font-weight: 700; font-size: 14px; }
+.gift-shop .gift-shop-remove { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: #a33a45; cursor: pointer; }
+.gift-shop .gift-shop-drawer footer { padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 8px; border-top: 1px solid #e6e0d4; background: #fff; }
+.gift-shop .gift-shop-total { margin: 0; display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; }
+.gift-shop .gift-shop-total strong { font-size: 22px; }
+.gift-shop .gift-shop-continue { min-height: 50px; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; background: #2f7d5b; color: #fff; font-size: 15.5px; font-weight: 700; cursor: pointer; }
 .gift-shop .gift-shop-continue:disabled { opacity: .55; cursor: default; }
-.gift-shop .gift-shop-floating { position: sticky; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 5; margin: 14px auto 0; min-height: 48px; padding: 0 20px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: #263b31; color: #fff; font-weight: 700; box-shadow: 0 8px 22px rgba(20, 28, 22, .3); cursor: pointer; }
-.gift-shop .gift-shop-backdrop { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px; background: rgba(20, 24, 20, .6); }
-.gift-shop .gift-shop-pix { position: relative; width: min(440px, 100%); max-height: calc(100svh - 32px); overflow: auto; padding: 24px 20px; display: grid; gap: 12px; border-radius: 22px; background: #fff; color: #2c332d; text-align: center; }
-.gift-shop .gift-shop-pix h3 { margin: 0; padding: 0 40px; font-size: 22px; color: #2c332d; }
-.gift-shop .gift-shop-close { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #f2f0ea; color: #2c332d; cursor: pointer; }
-.gift-shop .gift-shop-pix p { margin: 0; font-size: 15px; }
-.gift-shop .gift-shop-pix-total strong { font-size: 20px; color: #2f6e4a; }
-.gift-shop .gift-shop-pix ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; text-align: left; font-size: 14px; }
-.gift-shop .gift-shop-pix label { display: grid; gap: 6px; text-align: left; font-size: 13px; font-weight: 700; }
-.gift-shop .gift-shop-pix input { width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid #c9d1c6; border-radius: 12px; background: #f7f6f2; color: #2c332d; text-align: center; font-size: 16px; }
-.gift-shop .gift-shop-pix small { color: #66695f; font-size: 12.5px; line-height: 1.45; }
+.gift-shop .gift-shop-link { min-height: 44px; border: 0; background: transparent; color: #3f6455; font-size: 14px; text-decoration: underline; cursor: pointer; }
+.gift-shop .gift-shop-pix { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow: auto; }
+.gift-shop .gift-shop-amount-card { padding: 20px; display: grid; justify-items: center; gap: 4px; border-radius: 20px; background: linear-gradient(135deg, #2f7d5b, #1f4d3b); color: #fff; }
+.gift-shop .gift-shop-amount-card span { font-size: 13px; }
+.gift-shop .gift-shop-amount-card strong { font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.gift-shop .gift-shop-key-card { padding: 16px; display: grid; gap: 12px; border-radius: 20px; background: #fff; box-shadow: 0 2px 10px rgba(30, 40, 32, .08); }
+.gift-shop .gift-shop-key-card p { margin: 0; display: grid; gap: 2px; text-align: center; }
+.gift-shop .gift-shop-key-card p span { color: #66695f; font-size: 12.5px; }
+.gift-shop .gift-shop-key-card p strong { font-size: 18px; }
+.gift-shop .gift-shop-key-card label { display: grid; gap: 6px; color: #66695f; font-size: 12.5px; text-align: center; }
+.gift-shop .gift-shop-key-card input { width: 100%; min-height: 50px; padding: 0 10px; border: 1px dashed #7fa892; border-radius: 12px; background: #eef6f1; color: #1f3b2f; font-size: 16px; font-weight: 700; text-align: center; }
+.gift-shop .gift-shop-pix ol { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
+.gift-shop .gift-shop-pix li { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.35; }
+.gift-shop .gift-shop-pix li b { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #dfeee6; color: #1f4d3b; font-size: 13px; }
+.gift-shop .gift-shop-pix small { color: #66695f; font-size: 12.5px; line-height: 1.45; text-align: center; }
 
 @media (max-width: 700px) {
-  .gift-shop .gift-shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .gift-shop .gift-shop-card-body { padding: 10px 8px; gap: 6px; }
-  .gift-shop .gift-shop-card h3 { font-size: 13.5px; }
-  .gift-shop .gift-shop-card-body > strong { font-size: 15px; }
-  .gift-shop .gift-shop-choose { padding: 0 6px; font-size: 13px; }
+  .public-wedding-page .gift-shop .gift-shop-grid, .gift-shop .gift-shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .gift-shop .gift-picture { aspect-ratio: 16 / 11; }
+  .gift-shop .gift-shop-items li > .gift-picture { aspect-ratio: 1; }
 }
 
 .gift-catalog-view .gift-pick-grid, .gift-pick-grid { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; list-style: none; }
@@ -70,6 +78,23 @@
 }
 .gift-catalog-card .gift-preset-cover { display: block; width: 100%; height: 124px; flex: none; margin: 0; background-position: center; background-size: cover; }
 .gift-catalog-grid .gift-catalog-card .gift-catalog-open { height: 100%; margin: 0; padding: 0; justify-content: flex-start; gap: 0; border: 0; border-radius: 0; }
-.couple-role-page .gift-list-thumb .gift-picture { width: 100%; height: 100%; aspect-ratio: 1; }
-.couple-role-page .gift-list-thumb .gift-picture svg { width: 26px; height: 26px; }
 .couple-role-page.couple-role-page .gift-catalog-grid > li.gift-catalog-card { padding: 0; border: 0; }
+
+.gift-action-photo { width: 64px; height: 64px; flex: none; border-radius: 16px; object-fit: cover; }
+.couple-role-page.couple-role-page .couple-gift-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.couple-role-page.couple-role-page .couple-gift-list > article.couple-gift-card { min-width: 0; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: stretch; gap: 0; overflow: hidden; border: 1px solid #e8e0d5; border-radius: 16px; background: #fff; }
+.couple-role-page.couple-role-page .couple-gift-list > article.couple-gift-card > div.couple-gift-card-photo { position: relative; display: block; padding: 0; }
+.couple-role-page.couple-role-page .couple-gift-card-photo > .gift-list-thumb { width: 100%; height: auto; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 0; }
+.couple-role-page.couple-role-page .couple-gift-card-photo > .gift-list-thumb > img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.couple-role-page.couple-role-page .couple-gift-card-photo > .admin-state { position: absolute; left: 8px; top: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .94); font-size: 12px; }
+.couple-role-page.couple-role-page .couple-gift-card-photo > button.button-outline { position: absolute; right: 8px; top: 8px; width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .94); }
+.couple-role-page.couple-role-page .couple-gift-list > article.couple-gift-card > div.couple-gift-card-content { width: 100%; padding: 10px; display: flex; flex: 1; flex-direction: column; gap: 4px; text-align: left; }
+.couple-role-page.couple-role-page .couple-gift-card-content > p { margin: 0; font-size: 12.5px; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.couple-role-page.couple-role-page .couple-gift-card-footer { margin-top: auto; flex-wrap: wrap; }
+@media (max-width: 700px) {
+  .gift-action-photo { width: 48px; height: 48px; border-radius: 12px; }
+  .couple-role-page.couple-role-page .couple-gift-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .couple-role-page.couple-role-page .couple-gift-card-footer { flex-direction: column; align-items: stretch; }
+}
+.public-wedding-page .gift-shop .gift-shop-drawer :is(.gift-shop-total strong, .gift-shop-key-card p strong, .gift-shop-items li strong) { color: #1f3b2f; }
+.public-wedding-page .gift-shop .gift-shop-drawer .gift-shop-amount-card :is(span, strong) { color: #fff; }

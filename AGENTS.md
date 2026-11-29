@@ -697,4 +697,5 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 
 - O dono pediu a lista no padrão das referências: listas prontas com capa, total e opção de adicionar tudo ou item a item, catálogo com busca, presente criado pelo casal e, no convite, cartões com Presentear, carrinho e no final somente o Pix do casal para copiar.
 - Nenhum pagamento passa pela plataforma, conforme a seção 26. A cobrança continua adiada.
-- Fotos de itens prontos são do dono: arquivos `public/images/presentes/<nome-em-minusculas-com-hifens>.webp`, com o nome listado em `src/gift-photos.js`. Sem foto, o cartão mostra um desenho neutro.
+- Em 29/11/2026 o dono pediu fotos reais. As imagens em `public/images/presentes/` são CC0 ou de domínio público obtidas pela busca Openverse, ilustrativas, listadas em `src/gift-photos.js`. Presente criado pelo casal usa foto parecida ou a genérica; a foto enviada pelo casal tem prioridade.
+- No convite a lista não tem ordenação; o carrinho e o Pix abrem em menu lateral.

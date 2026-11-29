@@ -119,13 +119,6 @@
   .couple-role-page .editor-group-body :is(.customizer-photo-library, .customizer-content-group, .share-invite-card) { margin: 0; padding: 0; border: 0; }
   .couple-role-page .editor-group-body .customizer-content-heading > span,
   .couple-role-page .editor-group-body .customizer-content-heading strong { display: none; }
-  .couple-role-page .couple-gift-list > .couple-gift-card > .couple-gift-card-photo { align-self: stretch; display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 10px 10px 0; }
-  .couple-role-page .couple-gift-list > .couple-gift-card > .couple-gift-card-photo > :first-child { width: 56px; height: 56px; aspect-ratio: 1; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 10px; object-fit: cover; font-size: 11px; text-align: center; }
-  .couple-role-page .couple-gift-list > .couple-gift-card > .couple-gift-card-photo > .admin-state { position: static; }
-  .couple-role-page .couple-gift-list > .couple-gift-card > .couple-gift-card-photo > .button-outline { position: static; width: 44px; height: 44px; min-height: 44px; margin-left: auto; }
-  .couple-role-page .couple-gift-list > .couple-gift-card { align-items: stretch; gap: 0; }
-  .couple-role-page .couple-gift-list > .couple-gift-card > .couple-gift-card-content { width: 100%; padding: 10px; }
-  .couple-role-page .couple-gift-card-footer > button { min-height: 44px; }
   .public-wedding-page .public-wedding-gifts > .public-gift-grid > .gift-cart-card:only-child { grid-column: 1 / -1; }
   .public-wedding-page .public-wedding-pix > small { display: block; font-size: .8125rem; line-height: 1.45; }
   .couple-role-page .cover-framing-picker { gap: 8px; padding: 10px; }
