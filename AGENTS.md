@@ -700,3 +700,8 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 - Nenhum pagamento passa pela plataforma, conforme a seção 26. A cobrança continua adiada.
 - Em 29/11/2026 o dono pediu fotos reais. As imagens em `public/images/presentes/` são CC0 ou de domínio público obtidas pela busca Openverse, ilustrativas, listadas em `src/gift-photos.js`. Presente criado pelo casal usa foto parecida ou a genérica; a foto enviada pelo casal tem prioridade.
 - No convite a lista não tem ordenação; o carrinho e o Pix abrem em menu lateral.
+
+
+## 31. Letra da mensagem aos convidados, 29/11/2026
+
+- O dono pediu fonte e tamanho próprios para o recado da capa: `coverMessageFont` e `coverMessagePt` na configuração do site, opcionais, em listas fechadas. Vazio mantém a aparência do tema.

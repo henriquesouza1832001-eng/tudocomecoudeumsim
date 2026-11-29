@@ -62,3 +62,13 @@ export function resolveSiteFonts(config, pairs, fallbackPair) {
   const body = SITE_FONT_CHOICES.find((font) => font.id === config?.bodyFont && !font.script)
   return [heading ? heading.css : base[0], body ? body.css : base[1]]
 }
+
+export const isValidCoverMessageFont = (value) => SITE_HEADING_FONTS.includes(value)
+
+export function coverMessageStyle(config) {
+  const style = {}
+  const font = SITE_FONT_CHOICES.find((item) => item.id === config?.coverMessageFont)
+  if (font) style['--cover-message-font'] = font.css
+  if (isValidTextPt(config?.coverMessagePt)) style['--cover-message-size'] = `${config.coverMessagePt}pt`
+  return style
+}

@@ -4,3 +4,14 @@
 .public-wedding-page section > h2 { text-wrap: balance; }
 .public-wedding-page :is(.public-wedding-gifts, .public-wedding-events, .public-wedding-timeline, .public-wedding-wall, .public-wedding-rsvp) > h2 { margin-top: 0; }
 .public-wedding-page .public-wedding-cover-kicker { display: none; }
+
+.public-wedding-page[style*="--cover-message-font"] .public-wedding-cover-message.public-wedding-cover-message.public-wedding-cover-message.public-wedding-cover-message.public-wedding-cover-message,
+.public-wedding-page[style*="--cover-message-font"] .public-wedding-cover-message.public-wedding-cover-message.public-wedding-cover-message.public-wedding-cover-message.public-wedding-cover-message *,
+[style*="--cover-message-font"] .guest-cover-message.guest-cover-message.guest-cover-message.guest-cover-message { font-family: var(--cover-message-font) !important; font-style: normal !important; }
+.public-wedding-page[style*="--cover-message-size"] .public-wedding-cover-message.public-wedding-cover-message.public-wedding-cover-message.public-wedding-cover-message.public-wedding-cover-message,
+[style*="--cover-message-size"] .guest-cover-message.guest-cover-message.guest-cover-message.guest-cover-message { font-size: var(--cover-message-size) !important; }
+.public-wedding-page[style*="--cover-message-size"] .public-wedding-cover-message.public-wedding-cover-message.public-wedding-cover-message.public-wedding-cover-message.public-wedding-cover-message * { font-size: inherit !important; }
+.couple-role-page .cover-message-style { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.couple-role-page .cover-message-style label { min-width: 0; display: grid; gap: 5px; font-size: 13px; font-weight: 600; }
+.couple-role-page .cover-message-style select { width: 100%; min-width: 0; min-height: 46px; padding: 0 10px; border: 1px solid #c9d1c6; border-radius: 12px; background: #fff; font-size: 15px; }
+@media (max-width: 700px) { .couple-role-page .cover-message-style { grid-template-columns: minmax(0, 1fr); } }

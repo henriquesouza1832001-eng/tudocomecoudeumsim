@@ -127,6 +127,12 @@ test('migrated SQLite persists couple, invitation, expense and event staff opera
   const config = { theme: 'garden', paletteIndex: 0, coverLayout: 'full', enabledSections: ['Eventos'], animationPreset: 'Elegante', fontPair: 'Clássico editorial', language: 'pt-BR' }
   const savedDraft = await call(`${base}/site-config`, { method: 'PUT', body: config })
   assert.equal(savedDraft.status, 200, JSON.stringify(savedDraft.result))
+  assert.equal((await call(`${base}/site-config`, { method: 'PUT', body: { ...config, coverMessageFont: 'Comic Sans' } })).status, 400)
+  assert.equal((await call(`${base}/site-config`, { method: 'PUT', body: { ...config, coverMessagePt: 13 } })).status, 400)
+  assert.equal((await call(`${base}/site-config`, { method: 'PUT', body: { ...config, coverMessageFont: 'Lora', coverMessagePt: 14 } })).status, 200)
+  const styled = (await call(`${base}/site-config`)).result.draft
+  assert.equal(styled.coverMessageFont, 'Lora')
+  assert.equal(styled.coverMessagePt, 14)
   const publication = await call(`${base}/site-config/publish`, { method: 'POST', body: {} })
   assert.equal(publication.status, 200, JSON.stringify(publication.result))
   const invitation = await call('/api/invitation', { token })
