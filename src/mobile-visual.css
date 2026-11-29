@@ -1,0 +1,63 @@
+@media (max-width: 700px) {
+  .public-wedding-page .public-wedding-cover { min-height: calc(100svh - 66px); }
+  .public-wedding-page .public-wedding-cover-media { min-height: 100%; }
+  .public-wedding-page .public-wedding-cover-copy h1 { font-size: calc(clamp(3.2rem, 17vw, 4.6rem) * var(--site-heading-scale, 1)); line-height: .95; }
+  .public-wedding-page .public-wedding-cover-copy .button-primary { width: 100%; max-width: 320px; justify-content: center; min-height: 52px; border-radius: 999px; }
+  .public-wedding-page .public-wedding-cover-copy .public-wedding-cover-message,
+  .public-wedding-page .public-wedding-story > p { font-family: var(--font-body, 'DM Sans', sans-serif) !important; font-style: normal; font-size: calc(1.0625rem * var(--site-text-scale, 1)); line-height: 1.6; }
+  .public-wedding-page .public-wedding-cover-copy .public-wedding-cover-message { max-width: 30ch; }
+  .public-wedding-page .public-wedding-story { padding-top: 40px; padding-bottom: 40px; }
+  .public-wedding-page .public-wedding-events,
+  .public-wedding-page .public-wedding-countdown,
+  .public-wedding-page .public-wedding-gifts,
+  .public-wedding-page .public-wedding-pix,
+  .public-wedding-page .public-wedding-rsvp { padding-top: 44px; padding-bottom: 44px; }
+  .public-wedding-page .public-wedding-events > article { display: grid; gap: 6px; margin-top: 14px; padding: 22px 18px; border: 1px solid color-mix(in srgb, var(--forest) 18%, transparent); border-radius: 18px; background: color-mix(in srgb, #fff 70%, var(--paper)); text-align: center; justify-items: center; }
+  .public-wedding-page .public-wedding-event-location { justify-self: stretch; display: grid; justify-items: center; gap: 4px; margin-top: 6px; }
+  .public-wedding-page .public-wedding-event-location a { width: 100%; min-height: 48px; margin-top: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; background: var(--forest); color: var(--paper); font-weight: 600; text-decoration: none; }
+  .public-wedding-page .public-wedding-countdown-values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  .public-wedding-page .public-wedding-countdown-values > div { min-width: 0; padding: 14px 2px; border-radius: 16px; background: color-mix(in srgb, var(--forest) 9%, var(--paper)); text-align: center; }
+}
+
+@media (max-width: 700px) {
+  .couple-role-page .role-header { gap: 8px; }
+  .couple-role-page .couple-header-actions { min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .couple-role-page .couple-header-actions .button-outline { flex: 0 0 auto; min-height: 44px; padding: 0 12px; border: 0; background: transparent; white-space: nowrap; }
+  .couple-role-page .role-main { padding-top: 12px; }
+  .couple-role-page .role-main > .role-intro { margin: 0 0 12px; padding: 0; text-align: left; justify-items: start; align-items: flex-start; }
+  .couple-role-page .role-main > .role-intro .role-icon,
+  .couple-role-page .role-main > .role-intro p { display: none; }
+  .couple-role-page .role-main > .role-intro h1 { margin: 0; font-size: 34px; }
+  .couple-role-page .role-main > .couple-mobile-menu-toggle { display: none; }
+  .couple-role-page .role-main > .couple-panel-tabs { position: static; inset: auto; z-index: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; height: auto; max-height: none; margin: 0 0 16px; padding: 0; overflow: visible; transform: none; visibility: visible; opacity: 1; pointer-events: auto; border: 0; background: transparent; box-shadow: none; }
+  .couple-role-page .role-main > .couple-panel-tabs > .couple-mobile-nav-heading,
+  .couple-role-page .role-main > .couple-panel-tabs > .couple-nav-guide { display: none; }
+  .couple-role-page .role-main > .couple-panel-tabs > button { width: 100%; min-width: 0; min-height: 72px; margin: 0; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--r-rule, #cfc6b6); border-radius: 16px; background: #fffdf8; color: #3d372f; font-size: 12px; font-weight: 600; text-align: center; white-space: normal; }
+  .couple-role-page .role-main > .couple-panel-tabs > button svg { display: block; width: 22px; height: 22px; }
+  .couple-role-page .role-main > .couple-panel-tabs > button.selected { border-color: #1f1c18; background: #1f1c18; color: #f3eee4; }
+}
+
+@media (max-width: 700px) {
+  .public-wedding-page .public-wedding-events .public-wedding-event-location a,
+  .public-wedding-page .public-wedding-events .public-wedding-event-location a * { color: var(--paper) !important; }
+  .public-wedding-page .public-wedding-events > article > * { justify-self: center; text-align: center; }
+  .public-wedding-page .public-wedding-events > article > .public-wedding-event-location { justify-self: stretch; }
+  .public-wedding-page .public-wedding-cover .public-wedding-cover-copy h1 { font-size: calc(clamp(3.2rem, 17vw, 4.6rem) * var(--site-heading-scale, 1)) !important; line-height: .95; }
+  .couple-role-page .role-header .couple-header-actions { justify-content: flex-start !important; }
+  .couple-role-page .role-header .couple-header-actions > :first-child { margin-left: auto; }
+}
+
+@media (max-width: 700px) {
+  .public-wedding-page .public-wedding-events > article > * { text-align: center !important; }
+  .couple-role-page .role-header .couple-header-actions { flex: 1 1 auto; overflow: visible; gap: 2px; justify-content: flex-end !important; }
+  .couple-role-page .role-header .couple-header-actions > :first-child { margin-left: 0; }
+  .couple-role-page .role-header .couple-header-actions .button-outline { flex: 0 1 auto; min-width: 44px; padding: 0 6px; font-size: 12.5px; line-height: 1.2; white-space: normal; text-align: center; }
+}
+
+@media (max-width: 700px) {
+  .public-wedding-page .public-wedding-events > article * { text-align: center !important; justify-content: center; }
+}
+
+@media (max-width: 700px) {
+  .public-wedding-page .public-wedding-events > article > p { justify-self: center !important; }
+}
