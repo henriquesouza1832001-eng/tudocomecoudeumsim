@@ -750,3 +750,8 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 
 - Pedido do dono: em Convidados, a aba Planilha mostra e baixa a presença (confirmados, chegadas por QR code ou registro da portaria e entradas de última hora) para a contagem no fim da festa. A importação por arquivo passou para a área Lista.
 - Convite de equipe para e-mail que já tem conta pede a senha dessa conta; as telas oferecem recuperação de senha.
+
+## 41. Crédito oculto e preparação da conta real, 29/11/2026
+
+- O dono decidiu manter o crédito "henriquesouzas.com" oculto nas páginas em que foi retirado em 07/11/2026. Esta decisão substitui, nessas páginas, a obrigação de rodapé das seções 2, 7.9 e 7.19. As páginas que já o mostram continuam assim.
+- A pedido do dono, os acessos e casamentos de teste foram excluídos do D1 de produção, após cópia de segurança. Permanecem o casamento `melody-pedro-casamento` com a conta da noiva e a conta de superadmin.
