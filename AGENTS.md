@@ -717,3 +717,7 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 ## 33. Convite no celular, 29/11/2026
 
 - O dono pediu o convite no celular no nível dos melhores convites e autorizou publicar. Regras em `src/invite-mobile.css`: foto no alto sem texto sobre os rostos, nomes em uma linha, data, botão e depois o recado (com teto de tamanho no celular); seções centralizadas, cartões brancos para evento e formulários, traje e orientações em uma coluna, galeria com foto de destaque e pares.
+
+## 34. Padrão de texto do painel, 29/11/2026
+
+- Pedido do dono: títulos de cartão em DM Sans 18 px (16,5 px no celular), texto 14 px, campos e botões padronizados em `src/panel-type.css`. Com foto de fundo, as abas além do Início ficam sobre um painel claro para ler bem em qualquer foto.

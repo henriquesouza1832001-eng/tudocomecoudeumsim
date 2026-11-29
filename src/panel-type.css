@@ -1,0 +1,22 @@
+.role-page.role-page.role-page .role-card :is(h1, h2, h3):not(.public-wedding-page *, .guest-invitation-cover *) { margin-block: 0 6px; font-family: 'DM Sans', system-ui, sans-serif !important; font-size: 18px !important; font-weight: 700; letter-spacing: 0; line-height: 1.3; color: #263b31; text-align: left; }
+.role-page.role-page.role-page .couple-panel-content :is(.dash-card, .customize-card) :is(h2, h3):not(.public-wedding-page *) { font-family: 'DM Sans', system-ui, sans-serif !important; font-size: 18px !important; font-weight: 700; letter-spacing: 0; line-height: 1.3; color: #263b31; }
+.role-page.role-page.role-page :is(.role-card, .dash-card, .customize-card) h4:not(.public-wedding-page *) { font-family: 'DM Sans', system-ui, sans-serif !important; font-size: 15px !important; font-weight: 700; letter-spacing: 0; color: #263b31; }
+.role-page.role-page.role-page :is(.role-card, .dash-card, .customize-card) :is(p, label, li, legend, summary):not(.public-wedding-page *, .guest-invitation-cover *) { font-size: 14px; line-height: 1.5; }
+.role-page.role-page.role-page :is(.role-card, .dash-card, .customize-card) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea):not(.public-wedding-page *) { min-height: 44px; border: 1px solid #c9d1c6; border-radius: 12px; background-color: #fff; font-size: 15px; font-weight: 400; }
+.role-page.role-page.role-page :is(.role-card, .dash-card, .customize-card) :is(.button-primary, .button-outline):not(.public-wedding-page *, .guest-invitation-cover *) { min-height: 44px; border-radius: 999px; font-size: 14px; }
+.couple-role-page.couple-role-page .role-main .button-outline:not(.public-wedding-page *) { border: 1px solid #c9d1c6; background-color: #fff; color: #263b31; }
+.couple-role-page.couple-role-page .role-main > .role-intro h1 { font-size: 30px; line-height: 1.2; }
+.couple-role-page.couple-role-page .couple-panel-content > :is(details, .guest-wall-review) { padding: 0 16px; border: 0; border-radius: 16px; background: #fff; color: #263b31; }
+.couple-role-page.couple-role-page .couple-panel-content > :is(details, .guest-wall-review) > summary { min-height: 52px; font-size: 15px; font-weight: 700; color: #263b31; }
+
+.couple-role-page.couple-role-page.couple-has-backdrop:not(.couple-tab-home) .couple-panel-content { box-sizing: border-box; padding: 16px; border-radius: 22px; background: rgba(245, 243, 237, .96); box-shadow: 0 10px 34px rgba(14, 20, 16, .24); color: #263b31; }
+.couple-role-page.couple-role-page.couple-has-backdrop .panel-backdrop::after { background: linear-gradient(rgba(14, 20, 16, .52), rgba(14, 20, 16, .56)); }
+.couple-role-page.couple-role-page.couple-has-backdrop .home-cover-names h2 { text-shadow: 0 1px 3px rgba(0, 0, 0, .75), 0 3px 26px rgba(0, 0, 0, .8); }
+.couple-role-page.couple-role-page.couple-has-backdrop .home-cover-names p { font-weight: 700; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 2px 14px rgba(0, 0, 0, .85); }
+.couple-role-page.couple-role-page.couple-has-backdrop .role-main > .role-intro h1 { text-shadow: 0 1px 3px rgba(0, 0, 0, .8), 0 2px 16px rgba(0, 0, 0, .7); }
+
+@media (max-width: 700px) {
+  .role-page.role-page.role-page .role-card :is(h1, h2, h3):not(.public-wedding-page *, .guest-invitation-cover *) { font-size: 16.5px !important; }
+  .couple-role-page.couple-role-page .role-main > .role-intro h1 { font-size: 22px; }
+  .couple-role-page.couple-role-page.couple-has-backdrop:not(.couple-tab-home) .couple-panel-content { padding: 8px; border-radius: 18px; }
+}
