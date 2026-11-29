@@ -755,3 +755,8 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 
 - O dono decidiu manter o crédito "henriquesouzas.com" oculto nas páginas em que foi retirado em 07/11/2026. Esta decisão substitui, nessas páginas, a obrigação de rodapé das seções 2, 7.9 e 7.19. As páginas que já o mostram continuam assim.
 - A pedido do dono, os acessos e casamentos de teste foram excluídos do D1 de produção, após cópia de segurança. Permanecem o casamento `melody-pedro-casamento` com a conta da noiva e a conta de superadmin.
+
+## 42. Prévia ao compartilhar o convite, 29/11/2026
+
+- Pedido do dono: o link de cada casal mostra nomes, data, horário e foto de capa publicados na prévia do WhatsApp. Vale para o subdomínio, para `/casamento/<endereço>` e para os links individuais, que passam a levar `?casamento=<endereço>` antes do código. Links antigos continuam funcionando com a prévia genérica.
+- O subdomínio depende do Worker, publicado manualmente com autorização.

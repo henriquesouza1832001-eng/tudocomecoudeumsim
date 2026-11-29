@@ -911,6 +911,12 @@ async function publicWeddingBySlug(context, slug) {
     .bind(slug).first()
 }
 
+async function guestLinkBase(context, weddingId) {
+  const wedding = await context.env.DB.prepare('SELECT slug FROM weddings WHERE id = ?').bind(weddingId).first()
+  const query = wedding?.slug ? `?casamento=${encodeURIComponent(wedding.slug)}` : ''
+  return `${new URL(context.req.url).origin}/convidado${query}#convite/`
+}
+
 function publicWeddingEvents(wedding) {
   return JSON.parse(wedding.published_events_json || '[]').filter((event) => {
     const groups = Array.isArray(event.group_ids) ? event.group_ids : JSON.parse(event.group_ids_json || '[]')
@@ -2377,7 +2383,7 @@ app.patch('/api/couple/weddings/:weddingId/companion-requests/:companionId', req
   }
   let emailSent = false
   if (body.decision === 'approved' && companion.email && accessToken) {
-    const accessUrl = `${new URL(context.req.url).origin}/convidado#convite/${accessToken}`
+    const accessUrl = `${await guestLinkBase(context, weddingId)}${accessToken}`
     const emailContext = await context.env.DB.prepare('SELECT e.name, e.starts_at, e.venue_name, e.address, w.partner_one_name, w.partner_two_name, w.timezone FROM events e JOIN weddings w ON w.id = e.wedding_id WHERE e.id = ? AND e.wedding_id = ?').bind(companion.event_id, weddingId).first().catch(() => null)
     try {
       emailSent = await sendTransactionalEmail(context, {
@@ -2682,7 +2688,7 @@ app.post('/api/couple/weddings/:weddingId/guests', requireSession, async (contex
       VALUES (?, ?, ?, 'guest_invited', 'guest', ?, '{}')`)
       .bind(crypto.randomUUID(), context.get('session').account_id, weddingId, id),
   ])
-  return context.json({ guest: { id, name, email, phone, groupId: body.groupId || null, partySize, guestType }, accessToken, accessUrl: `${new URL(context.req.url).origin}/convidado#convite/${accessToken}` }, 201)
+  return context.json({ guest: { id, name, email, phone, groupId: body.groupId || null, partySize, guestType }, accessToken, accessUrl: `${await guestLinkBase(context, weddingId)}${accessToken}` }, 201)
 })
 
 app.post('/api/couple/weddings/:weddingId/guests/import', requireSession, async (context) => {
@@ -2736,8 +2742,8 @@ app.post('/api/couple/weddings/:weddingId/guests/import', requireSession, async 
       .bind(crypto.randomUUID(), context.get('session').account_id, weddingId, guest.id))
   }
   await context.env.DB.batch(statements)
-  const origin = new URL(context.req.url).origin
-  return context.json({ guests: created.map((guest) => ({ id: guest.id, name: guest.name, email: guest.email, groupName: guest.groupName, accessUrl: `${origin}/convidado#convite/${guest.token}` })) }, 201)
+  const linkBase = await guestLinkBase(context, weddingId)
+  return context.json({ guests: created.map((guest) => ({ id: guest.id, name: guest.name, email: guest.email, groupName: guest.groupName, accessUrl: `${linkBase}${guest.token}` })) }, 201)
 })
 
 app.patch('/api/couple/weddings/:weddingId/guests/:guestId', requireSession, async (context) => {
@@ -2804,7 +2810,7 @@ app.post('/api/couple/weddings/:weddingId/guests/:guestId/invitation-token', req
   if (request?.renew !== true && guest.access_token_hash) {
     const current = await openGuestCredential(context, guest.access_token_ciphertext, guest.access_token_iv)
     if (!current) return jsonError(context, 409, 'guest_link_unrecoverable')
-    return context.json({ accessToken: current, accessUrl: `${new URL(context.req.url).origin}/convidado#convite/${current}`, renewed: false })
+    return context.json({ accessToken: current, accessUrl: `${await guestLinkBase(context, weddingId)}${current}`, renewed: false })
   }
   const accessToken = encodeToken(crypto.getRandomValues(new Uint8Array(32)))
   const credential = await guestCredentialCipher(context, accessToken)
@@ -2815,7 +2821,7 @@ app.post('/api/couple/weddings/:weddingId/guests/:guestId/invitation-token', req
       VALUES (?, ?, ?, 'guest_access_rotated', 'guest', ?, '{}')`)
       .bind(crypto.randomUUID(), context.get('session').account_id, weddingId, guestId),
   ])
-  return context.json({ accessToken, accessUrl: `${new URL(context.req.url).origin}/convidado#convite/${accessToken}`, renewed: true })
+  return context.json({ accessToken, accessUrl: `${await guestLinkBase(context, weddingId)}${accessToken}`, renewed: true })
 })
 
 app.get('/api/public/weddings/:slug', async (context) => {
@@ -2912,7 +2918,7 @@ app.post('/api/public/weddings/:slug/rsvp', async (context) => {
         WHERE g.id = ? AND g.wedding_id = ? AND g.deleted_at IS NULL AND g.rsvp_status = 'confirmed'`)
         .bind(event.id, event.id, duplicate.guest_id, wedding.id).first()
       const accessToken = guest && await openGuestCredential(context, guest.access_token_ciphertext, guest.access_token_iv)
-      if (accessToken) credential = { guestId: guest.id, name: guest.name, accessUrl: `${new URL(context.req.url).origin}/convidado#convite/${accessToken}` }
+      if (accessToken) credential = { guestId: guest.id, name: guest.name, accessUrl: `${await guestLinkBase(context, wedding.id)}${accessToken}` }
     }
     return context.json({ id: duplicate.id, duplicate: true, reviewStatus: duplicate.review_status, requestToken: body.requestToken, requestUrl: `${new URL(context.req.url).origin}/confirmar-presenca#solicitacao/${body.requestToken}`, credential }, 200, { 'Cache-Control': 'no-store' })
   }
@@ -2953,7 +2959,7 @@ app.post('/api/public/weddings/:slug/rsvp', async (context) => {
     .bind(crypto.randomUUID(), wedding.id, id, JSON.stringify({ eventId: event.id, attendanceStatus: body.attendanceStatus, companionsRequested: companions.length })))
   await context.env.DB.batch(statements)
   const requestUrl = `${new URL(context.req.url).origin}/confirmar-presenca#solicitacao/${requestToken}`
-  const accessUrl = accessToken ? `${new URL(context.req.url).origin}/convidado#convite/${accessToken}` : null
+  const accessUrl = accessToken ? `${await guestLinkBase(context, wedding.id)}${accessToken}` : null
   let emailSent = false
   if (email && accessUrl) {
     try {
@@ -3036,7 +3042,7 @@ app.post('/api/public/attendance-requests/credentials', async (context) => {
       guestId: person.id,
       name: person.name || '',
       ...(person.companion_request_id ? { companionRequestId: person.companion_request_id } : {}),
-      accessUrl: `${new URL(context.req.url).origin}/convidado#convite/${accessToken}`,
+      accessUrl: `${await guestLinkBase(context, request.wedding_id)}${accessToken}`,
     })
   }
   return context.json({ credentials }, 200, { 'Cache-Control': 'no-store' })
@@ -3136,7 +3142,7 @@ app.post('/api/invitation/companions/:companionId/credential', async (context) =
         .bind(crypto.randomUUID(), guest.wedding_id, companion.guest_id),
     ])
   }
-  return context.json({ accessUrl: `${new URL(context.req.url).origin}/convidado#convite/${token}` }, 200, { 'Cache-Control': 'no-store' })
+  return context.json({ accessUrl: `${await guestLinkBase(context, guest.wedding_id)}${token}` }, 200, { 'Cache-Control': 'no-store' })
 })
 
 app.get('/api/invitation', async (context) => {

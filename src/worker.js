@@ -1,6 +1,7 @@
 import { app } from '../functions/api/[[route]].js'
 import { CONTENT_SECURITY_POLICY, protectedPath, verifyAccessAssertion } from '../functions/_middleware.js'
 import { weddingSlug } from './wedding-host.js'
+import { withSharePreview } from './server/share-preview.js'
 
 async function publicSite(request, env, slug) {
   if (!env.DB) return Response.json({ error: 'site_unavailable' }, { status: 503 })
@@ -62,7 +63,7 @@ export default {
       response = slug ? await publicSite(request, env, slug) : Response.json({ error: 'wedding_subdomain_unavailable' }, { status: 404 })
     }
     if (!response && url.pathname.startsWith('/api/')) response = await app.fetch(request, env, executionContext)
-    if (!response) response = await env.ASSETS.fetch(request)
+    if (!response) response = await withSharePreview(request, env, await env.ASSETS.fetch(request))
     return withSecurityHeaders(response)
   },
 }

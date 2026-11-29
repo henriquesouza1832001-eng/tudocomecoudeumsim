@@ -1,4 +1,5 @@
 import { PRODUCT_BASE_URL, PRODUCT_NAME } from '../src/product-config.js'
+import { withSharePreview } from '../src/server/share-preview.js'
 
 export const protectedPath = (pathname) => pathname === '/superadmin'
   || pathname.startsWith('/superadmin/')
@@ -88,6 +89,7 @@ export async function onRequest(context) {
   }
 
   response ||= await context.next()
+  response = await withSharePreview(context.request, context.env || {}, response)
   const url = requestUrl
   const contentType = response.headers.get('Content-Type') || ''
   if (url.pathname === '/' && context.request.method === 'GET' && response.status === 200 && contentType.includes('text/html')) {
