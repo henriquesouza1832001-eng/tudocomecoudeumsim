@@ -1132,6 +1132,23 @@ function ThemePicker({ theme, setTheme, compact = false, limit = THEMES.length, 
   )
 }
 
+function homeCoverLook(config) {
+  const theme = THEMES.find((item) => item.id === config?.theme) || THEMES[0]
+  const [headingFont, bodyFont] = resolveSiteFonts(config, SITE_FONT_PAIRS, THEME_PRESETS[theme.id]?.fontPair || 'Clássico editorial')
+  const desktop = config?.coverImagePositionDesktop || config?.coverImagePosition || 'center'
+  return {
+    headingFont,
+    bodyFont,
+    script: headingFont.includes('cursive'),
+    shade: (config?.coverOverlayOpacity ?? 45) / 130,
+    positionDesktop: desktop,
+    positionMobile: config?.coverImagePositionMobile || desktop,
+    imageStyle: coverImageStyle(config || {}),
+    textAlign: config?.coverTextAlign || 'center',
+    textPosition: config?.coverTextPosition || 'center',
+  }
+}
+
 function cameraPosterStyle(config) {
   const theme = THEMES.find((item) => item.id === config?.theme) || THEMES[0]
   const palettes = getThemePalettes(theme, config?.customAccent)
@@ -2815,7 +2832,7 @@ function CouplePanel({ notify, confirmAction }) {
     </EditorGroup>}
     {tab === 'memories' && <><CameraQrCard key={weddingId} weddingId={weddingId} wedding={weddings.find((item) => item.id === weddingId)} style={cameraPosterStyle(publishedSiteConfig || siteConfig)} notify={notify} confirmAction={confirmAction} onEditSite={() => selectPanelTab('site')} /><GuestPhotoAlbum weddingId={weddingId} notify={notify} confirmAction={confirmAction} /></>}
     {tab === 'expenses' && !isReader && !isEditor && <WeddingExpenseManager weddingId={weddingId} expenses={expenses} onReload={() => refreshAfterConfirmedMutation(weddingId)} />}
-    {tab === 'home' && <HomeDashboard key={weddingId} wedding={weddings.find((item) => item.id === weddingId)} publishedAt={sitePublishedAt} coverPhotoId={siteConfig.coverPhotoId} notify={notify} onOpen={selectPanelTab} onEditSite={() => selectPanelTab('site')} cards={homeCards()} />}
+    {tab === 'home' && <HomeDashboard key={weddingId} wedding={weddings.find((item) => item.id === weddingId)} publishedAt={sitePublishedAt} coverPhotoId={siteConfig.coverPhotoId} cover={homeCoverLook(siteConfig)} notify={notify} onOpen={selectPanelTab} onEditSite={() => selectPanelTab('site')} cards={homeCards()} />}
     {tab === 'site' && <CoupleSiteEditor key={weddingId} wedding={wedding} events={activeEvents} gifts={gifts} config={siteConfig} savedConfig={savedSiteConfig} publishedConfig={publishedSiteConfig} publishedAt={sitePublishedAt} setConfig={setSiteConfig} onSave={saveSiteDraft} onPublish={publishSite} saving={siteConfigLoading} confirmAction={confirmAction} notify={notify} />}
    </div>
      </>}</main>{onboardingOpen && <div className="couple-tour-backdrop"><section className="couple-tour-dialog" role="dialog" aria-modal="true" aria-labelledby="couple-tour-title"><span className="eyebrow">PASSO {onboardingStep + 1} DE {onboardingSteps.length}</span><h2 id="couple-tour-title">{onboardingSteps[onboardingStep].title}</h2><p>{onboardingSteps[onboardingStep].description}</p><div className="couple-tour-actions">{onboardingStep > 0 && <button className="button-outline" type="button" onClick={() => { const previous = onboardingStep - 1; setOnboardingStep(previous); selectPanelTab(onboardingSteps[previous].tab) }}>Voltar</button>}<button className="button-outline" type="button" onClick={finishOnboarding}>Pular tour</button><button className="button-primary" type="button" onClick={() => { if (onboardingStep === onboardingSteps.length - 1) { finishOnboarding(); return } const next = onboardingStep + 1; setOnboardingStep(next); selectPanelTab(onboardingSteps[next].tab) }}>{onboardingStep === onboardingSteps.length - 1 ? 'Concluir' : 'Próximo'}</button></div></section></div>}<footer className="role-footer"><span>Área dos noivos</span></footer></div>

@@ -11,7 +11,7 @@ function remainingTime(date, time, now) {
   return [[Math.floor(minutes / 1440), 'dias'], [Math.floor((minutes % 1440) / 60), 'horas'], [minutes % 60, 'min']]
 }
 
-export default function HomeDashboard({ wedding, publishedAt, coverPhotoId, cards, onOpen, onEditSite, notify }) {
+export default function HomeDashboard({ wedding, publishedAt, coverPhotoId, cover: look, cards, onOpen, onEditSite, notify }) {
   const [now, setNow] = useState(() => Date.now())
   const [cover, setCover] = useState('')
   const [qr, setQr] = useState('')
@@ -45,6 +45,8 @@ export default function HomeDashboard({ wedding, publishedAt, coverPhotoId, card
   useEffect(() => setQr(''), [url])
 
   const photo = cover || '/images/fotos/album-buque.webp'
+  const date = wedding?.event_date ? new Date(`${wedding.event_date}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+  const when = [date, wedding?.event_time].filter(Boolean).join(' · ')
 
   async function copyLink() {
     try {
@@ -68,24 +70,27 @@ export default function HomeDashboard({ wedding, publishedAt, coverPhotoId, card
   }
 
   return <div className="home-dashboard">
-    <section className="home-hero">
-      <img className="home-hero-backdrop" src={photo} alt="" aria-hidden="true" />
-      <img className="home-hero-photo" src={photo} alt={cover ? 'Foto de capa escolhida pelo casal' : ''} />
-      <div className="home-hero-text">
-      <span>Bem-vindos</span>
-      <h2>{names || 'Seus nomes'}</h2>
-      {countdown && <dl className="home-countdown">{countdown.map(([value, label]) => <div key={label}><dd>{value}</dd><dt>{label}</dt></div>)}</dl>}
-      {url ? <>
-        <p className="home-link">Seu site <a href={url} target="_blank" rel="noreferrer">{url.replace(/^https:\/\//, '')}</a></p>
-        <div className="home-share">
-          <a href={`https://wa.me/?text=${encodeURIComponent(`${names}\n${url}`)}`} target="_blank" rel="noreferrer"><MessageCircle size={16} aria-hidden="true" /> WhatsApp</a>
-          <button type="button" onClick={copyLink}><Copy size={16} aria-hidden="true" /> Copiar link</button>
-          <button type="button" onClick={toggleQr} aria-expanded={Boolean(qr)}><QrCode size={16} aria-hidden="true" /> QR code</button>
+    <section className="home-hero" style={{ '--home-heading': look.headingFont, '--home-body': look.bodyFont, '--home-shade': look.shade, '--home-position-desktop': look.positionDesktop, '--home-position-mobile': look.positionMobile }}>
+      <div className={`home-cover home-cover-${look.textPosition} home-cover-text-${look.textAlign}`}>
+        <img src={photo} alt={cover ? 'Foto de capa escolhida pelo casal' : ''} style={cover ? look.imageStyle : undefined} />
+        <div className="home-cover-names">
+          <h2 className={look.script ? 'home-script' : undefined}><span>{wedding?.partner_one_name || 'Seus nomes'}</span><i>&amp;</i><span>{wedding?.partner_two_name || 'seu par'}</span></h2>
+          {when && <p>{when}</p>}
         </div>
-      </> : <>
-        <p className="home-link">O convite ainda não foi publicado.</p>
-        <div className="home-share"><button type="button" onClick={onEditSite}>Preparar o convite</button></div>
-      </>}
+      </div>
+      <div className="home-hero-bar">
+        {countdown && <dl className="home-countdown">{countdown.map(([value, label]) => <div key={label}><dd>{value}</dd><dt>{label}</dt></div>)}</dl>}
+        {url ? <>
+          <p className="home-link">Seu site <a href={url} target="_blank" rel="noreferrer">{url.replace(/^https:\/\//, '')}</a></p>
+          <div className="home-share">
+            <a href={`https://wa.me/?text=${encodeURIComponent(`${names}\n${url}`)}`} target="_blank" rel="noreferrer"><MessageCircle size={16} aria-hidden="true" /> WhatsApp</a>
+            <button type="button" onClick={copyLink}><Copy size={16} aria-hidden="true" /> Copiar link</button>
+            <button type="button" onClick={toggleQr} aria-expanded={Boolean(qr)}><QrCode size={16} aria-hidden="true" /> QR code</button>
+          </div>
+        </> : <>
+          <p className="home-link">O convite ainda não foi publicado.</p>
+          <div className="home-share"><button type="button" onClick={onEditSite}>Preparar o convite</button></div>
+        </>}
       </div>
     </section>
     {qr && <figure className="home-qr"><img src={qr} alt="QR code do convite" width="220" height="220" /><figcaption>Aponte a câmera do celular para abrir o convite.</figcaption></figure>}
