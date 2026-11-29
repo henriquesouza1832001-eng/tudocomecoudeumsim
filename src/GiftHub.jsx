@@ -9,7 +9,7 @@ import './gift-shop.css'
 const GIFT_LIMIT = 60
 const brl = (cents) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100)
 
-const LIST_COVERS = { 'lua-de-mel': 'cota-da-lua-de-mel', 'casa-nova': 'cota-para-a-casa-nova', cozinha: 'conjunto-de-panelas', experiencias: 'curso-para-fazer-juntos', 'quarto-do-casal': 'edredom-e-cobertor', 'viagem-praia': 'diaria-em-pousada-na-praia', 'viagem-internacional': 'passagem-aerea-parte-do-valor', 'area-gourmet': 'kit-churrasco', 'ate-200': 'cota-simbolica', favoritos: 'buque-de-flores' }
+const LIST_COVERS = { 'lua-de-mel': 'cota-da-lua-de-mel', 'casa-nova': 'cota-para-a-casa-nova', cozinha: 'conjunto-de-panelas', experiencias: 'curso-para-fazer-juntos', 'quarto-do-casal': 'edredom-e-cobertor', 'viagem-praia': 'diaria-em-pousada-na-praia', 'viagem-internacional': 'passagem-aerea-parte-do-valor', 'area-gourmet': 'kit-churrasco', 'ate-200': 'cota-simbolica', favoritos: 'buque-de-flores', vasilhas: 'jogo-de-vasilhas', eletros: 'micro-ondas', lavanderia: 'varal-de-roupas', decoracao: 'almofadas-decorativas', 'pessoais-casal': 'perfumes-para-o-casal', malas: 'mala-de-viagem', beleza: 'dia-de-beleza-da-noiva' }
 
 function PresetCover({ preset }) {
   const image = LIST_COVERS[preset.id] ? giftPhotoPath(LIST_COVERS[preset.id]) : giftPhotoFor(preset.items[0].title)
@@ -76,18 +76,19 @@ function PresetDialog({ gifts, busy, onClose, onAdd }) {
 
 function CatalogDialog({ gifts, busy, onClose, onAdd }) {
   const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('Todas')
   const [order, setOrder] = useState('price-asc')
   const dialogRef = useRef(null)
   useDialogKeys(dialogRef, busy, onClose)
   const activeTitles = new Set(gifts.filter((gift) => gift.status === 'active').map((gift) => normalizeTitle(gift.title)))
   const room = GIFT_LIMIT - gifts.filter((gift) => gift.status === 'active').length
-  const unique = [...new Map(GIFT_PRESETS.flatMap((preset) => preset.items).map((item) => [normalizeTitle(item.title), item])).values()]
+  const unique = [...new Map(GIFT_PRESETS.filter((preset) => category === 'Todas' || preset.category === category).flatMap((preset) => preset.items).map((item) => [normalizeTitle(item.title), item])).values()]
   const items = unique.filter((item) => normalizeTitle(item.title).includes(normalizeTitle(query))).sort((first, second) => order === 'name' ? first.title.localeCompare(second.title, 'pt-BR') : order === 'price-asc' ? first.amountCents - second.amountCents : second.amountCents - first.amountCents)
 
   return <div className="gift-preset-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose() }}>
     <section className="gift-preset-dialog gift-pick-dialog" role="dialog" aria-modal="true" aria-labelledby="gift-catalog-title" ref={dialogRef}>
       <header><div><h2 id="gift-catalog-title">Catálogo de presentes</h2></div><button type="button" className="gift-preset-close" onClick={onClose} disabled={busy} aria-label="Fechar"><X size={20} /></button></header>
-      <div className="gift-pick-tools"><label>Buscar<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nome do presente" /></label><label>Ordenar por<select value={order} onChange={(event) => setOrder(event.target.value)}><option value="price-asc">Menor valor</option><option value="price-desc">Maior valor</option><option value="name">Nome</option></select></label></div>
+      <div className="gift-pick-tools"><label>Buscar<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nome do presente" /></label><label>Categoria<select value={category} onChange={(event) => setCategory(event.target.value)}>{PRESET_CATEGORIES.map((item) => <option key={item} value={item}>{item}</option>)}</select></label><label>Ordenar por<select value={order} onChange={(event) => setOrder(event.target.value)}><option value="price-asc">Menor valor</option><option value="price-desc">Maior valor</option><option value="name">Nome</option></select></label></div>
       {room < 1 && <p className="admin-form-error" role="alert">O limite de {GIFT_LIMIT} presentes ativos foi atingido.</p>}
       {items.length ? <ul className="gift-pick-grid">{items.map((item) => <PickCard key={item.title} item={item} added={activeTitles.has(normalizeTitle(item.title))} full={room < 1} busy={busy} onAdd={onAdd} />)}</ul> : <p>Nenhum presente encontrado. Criem um do jeito de vocês.</p>}
     </section>

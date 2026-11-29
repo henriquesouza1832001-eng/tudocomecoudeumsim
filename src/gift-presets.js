@@ -104,6 +104,98 @@ export const GIFT_PRESETS = [
     ],
   },
   {
+    id: 'vasilhas',
+    category: 'Casa',
+    name: 'Vasilhas e organização',
+    note: 'Para guardar, servir e manter a cozinha em ordem',
+    items: [
+      { title: 'Jogo de vasilhas', description: 'Para preparar e servir as refeições.', amountCents: brl(120) },
+      { title: 'Potes herméticos', description: 'Para guardar mantimentos.', amountCents: brl(100) },
+      { title: 'Assadeiras de vidro', description: 'Do forno direto para a mesa.', amountCents: brl(130) },
+      { title: 'Escorredor de louça', description: 'Para a pia ficar organizada.', amountCents: brl(90) },
+      { title: 'Formas para bolo', description: 'Para os bolos do fim de semana.', amountCents: brl(80) },
+      { title: 'Organizadores de armário', description: 'Cada coisa em seu lugar.', amountCents: brl(110) },
+    ],
+  },
+  {
+    id: 'eletros',
+    category: 'Casa',
+    name: 'Eletrodomésticos',
+    note: 'Para facilitar a rotina',
+    items: [
+      { title: 'Micro-ondas', description: 'Para esquentar e preparar rápido.', amountCents: brl(600) },
+      { title: 'Air fryer', description: 'Receitas práticas com pouco óleo.', amountCents: brl(400) },
+      { title: 'Batedeira', description: 'Para bolos e massas.', amountCents: brl(280) },
+      { title: 'Sanduicheira', description: 'Para o lanche de todo dia.', amountCents: brl(110) },
+      { title: 'Ferro de passar', description: 'Roupa pronta para sair.', amountCents: brl(140) },
+      { title: 'Ventilador', description: 'Para os dias quentes.', amountCents: brl(190) },
+      { title: 'Chaleira elétrica', description: 'Água quente em minutos.', amountCents: brl(130) },
+    ],
+  },
+  {
+    id: 'lavanderia',
+    category: 'Casa',
+    name: 'Lavanderia e limpeza',
+    note: 'Para cuidar da casa',
+    items: [
+      { title: 'Máquina de lavar', description: 'Ajuda para comprar a máquina de lavar.', amountCents: brl(800) },
+      { title: 'Varal de roupas', description: 'Para secar as roupas.', amountCents: brl(110) },
+      { title: 'Kit de limpeza', description: 'Itens para a faxina da casa nova.', amountCents: brl(100) },
+    ],
+  },
+  {
+    id: 'decoracao',
+    category: 'Casa',
+    name: 'Sala e decoração',
+    note: 'Para a casa ficar com a cara do casal',
+    items: [
+      { title: 'Tapete da sala', description: 'Conforto para a sala.', amountCents: brl(320) },
+      { title: 'Almofadas decorativas', description: 'Cor e aconchego no sofá.', amountCents: brl(120) },
+      { title: 'Quadros decorativos', description: 'Para as paredes ganharem vida.', amountCents: brl(150) },
+      { title: 'Vasos com plantas', description: 'Verde dentro de casa.', amountCents: brl(100) },
+      { title: 'Espelho decorativo', description: 'Para ampliar o ambiente.', amountCents: brl(230) },
+      { title: 'Kit para o banheiro', description: 'Acessórios para o banheiro do casal.', amountCents: brl(90) },
+    ],
+  },
+  {
+    id: 'pessoais-casal',
+    category: 'Pessoais',
+    name: 'Presentes para o casal',
+    note: 'Mimos de uso pessoal',
+    items: [
+      { title: 'Perfumes para o casal', description: 'Uma fragrância para cada um.', amountCents: brl(350) },
+      { title: 'Relógio de pulso', description: 'Para marcar essa nova fase.', amountCents: brl(400) },
+      { title: 'Óculos de sol', description: 'Para os passeios a dois.', amountCents: brl(220) },
+      { title: 'Pijamas do casal', description: 'Conforto combinando.', amountCents: brl(160) },
+      { title: 'Par de tênis', description: 'Para caminhar juntos.', amountCents: brl(300) },
+      { title: 'Fone de ouvido', description: 'Para as músicas preferidas.', amountCents: brl(250) },
+    ],
+  },
+  {
+    id: 'malas',
+    category: 'Pessoais',
+    name: 'Malas e acessórios',
+    note: 'Para viajar com tudo em ordem',
+    items: [
+      { title: 'Mala de viagem', description: 'Para a lua de mel e as próximas.', amountCents: brl(380) },
+      { title: 'Mochila de viagem', description: 'Para os passeios do dia.', amountCents: brl(220) },
+      { title: 'Nécessaire', description: 'Para levar os itens de cuidado.', amountCents: brl(80) },
+    ],
+  },
+  {
+    id: 'beleza',
+    category: 'Pessoais',
+    name: 'Beleza e cuidados',
+    note: 'Para se arrumar para o grande dia',
+    items: [
+      { title: 'Dia de beleza da noiva', description: 'Cabelo e maquiagem com calma.', amountCents: brl(300) },
+      { title: 'Barbearia do noivo', description: 'Corte e barba no capricho.', amountCents: brl(120) },
+      { title: 'Secador de cabelo', description: 'Para o dia a dia.', amountCents: brl(200) },
+      { title: 'Roupão do casal', description: 'Para relaxar em casa.', amountCents: brl(180) },
+      { title: 'Kit de cuidados com a pele', description: 'Um tempo para se cuidar.', amountCents: brl(150) },
+    ],
+  },
+  {
     id: 'ate-200',
     category: 'Outros',
     name: 'Presentes até R$ 200',
@@ -131,6 +223,6 @@ export const GIFT_PRESETS = [
   },
 ]
 
-export const PRESET_CATEGORIES = ['Todas', 'Casa', 'Lua de mel', 'Experiências', 'Outros']
+export const PRESET_CATEGORIES = ['Todas', 'Casa', 'Lua de mel', 'Experiências', 'Pessoais', 'Outros']
 
 export const presetTotalCents = (preset) => preset.items.reduce((sum, item) => sum + item.amountCents, 0)

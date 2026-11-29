@@ -705,3 +705,5 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 ## 31. Letra da mensagem aos convidados, 29/11/2026
 
 - O dono pediu fonte e tamanho próprios para o recado da capa: `coverMessageFont` e `coverMessagePt` na configuração do site, opcionais, em listas fechadas. Vazio mantém a aparência do tema.
+
+- Em 29/11/2026 o dono pediu mais presentes prontos: entraram listas de vasilhas e organização, eletrodomésticos, lavanderia, sala e decoração e a categoria Pessoais, com filtro de categoria no catálogo.
