@@ -721,3 +721,8 @@ Registro histórico atualizado em 17/10/2026. Esta seção preserva o pedido e o
 ## 34. Padrão de texto do painel, 29/11/2026
 
 - Pedido do dono: títulos de cartão em DM Sans 18 px (16,5 px no celular), texto 14 px, campos e botões padronizados em `src/panel-type.css`. Com foto de fundo, as abas além do Início ficam sobre um painel claro para ler bem em qualquer foto.
+
+## 35. QR code de entrada, 29/11/2026
+
+- O QR individual abre `/passe#convite/<token>` no domínio principal: nome, situação da presença por evento, entrada já registrada e hora ao vivo. Equipe de entrada com sessão ativa registra a entrada ali; o leitor em `/equipe` continua sendo o caminho que impede duplicidade e funciona sem internet, e aceita os QR antigos.
+- O convite individual de quem confirmou mostra o próprio QR no topo, inclusive para acompanhantes aprovados.

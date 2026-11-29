@@ -3152,6 +3152,19 @@ app.get('/api/invitation', async (context) => {
   })
 })
 
+app.get('/api/invitation/pass', async (context) => {
+  const guest = await invitationGuest(context)
+  if (!guest) return jsonError(context, 401, 'invitation_invalid')
+  const events = []
+  for (const event of await invitationEvents(context, guest)) {
+    const attendance = await staffCanSeeGuest(context, event.id, guest.wedding_id, guest.id)
+    if (!attendance) continue
+    const entry = await context.env.DB.prepare('SELECT checked_in_at FROM check_ins WHERE wedding_id = ? AND event_id = ? AND guest_id = ?').bind(guest.wedding_id, event.id, guest.id).first()
+    events.push({ id: event.id, name: event.name, startsAt: event.starts_at || null, venueName: event.venue_name || '', status: attendance.rsvp_status, checkedInAt: entry?.checked_in_at || null })
+  }
+  return context.json({ name: guest.name, couple: [guest.partner_one_name, guest.partner_two_name].filter(Boolean).join(' e '), events }, 200, { 'Cache-Control': 'no-store' })
+})
+
 app.post('/api/invitation/wallet/google', async (context) => {
   const guest = await invitationGuest(context)
   if (!guest) return jsonError(context, 401, 'invitation_invalid')

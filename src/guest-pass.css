@@ -1,0 +1,33 @@
+.guest-pass { min-height: 100svh; padding: 20px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #f5f3ed; color: #263b31; font-family: 'DM Sans', system-ui, sans-serif; text-align: center; }
+.guest-pass-card-view { width: min(440px, 100%); padding: 22px 18px; display: grid; gap: 12px; border-radius: 20px; background: #fff; box-shadow: 0 2px 14px rgba(38, 59, 49, .14); }
+.guest-pass-card-view p { margin: 0; font-size: 15px; line-height: 1.45; }
+.guest-pass-card-view .guest-pass-title { color: #6d726b; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+.guest-pass-card-view h1 { margin: 0; font-family: 'DM Sans', system-ui, sans-serif; font-size: 28px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.guest-pass-card-view article { display: grid; gap: 6px; }
+.guest-pass-card-view article span { color: #6d726b; font-size: 14px; }
+.guest-pass-card-view .guest-pass-banner { padding: 16px 12px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 14px; font-size: 20px; font-weight: 700; }
+.guest-pass-banner svg { flex: none; }
+.guest-pass-ok { background: #1f7a4d; color: #fff; }
+.guest-pass-wait { background: #f4d58d; color: #4a3500; }
+.guest-pass-no { background: #8a2f35; color: #fff; }
+.guest-pass-card-view button { min-height: 54px; border: 0; border-radius: 999px; background: #263b31; color: #fff; font: 700 16px 'DM Sans', system-ui, sans-serif; cursor: pointer; }
+.guest-pass-card-view button:disabled { opacity: .6; }
+.guest-pass-card-view .guest-pass-notice { font-weight: 700; }
+.guest-pass-card-view .guest-pass-clock { color: #6d726b; font-size: 13px; font-variant-numeric: tabular-nums; }
+.guest-pass-card-view .guest-pass-help { font-size: 13px; }
+.guest-pass a { color: #2f6455; }
+.guest-pass footer { color: #6d726b; font-size: 13px; }
+.guest-pass footer a { display: inline-flex; min-height: 44px; align-items: center; color: inherit; }
+
+.guest-entry-card { width: min(440px, 100%); margin: 0 auto; padding: 20px 16px; box-sizing: border-box; display: grid; justify-items: center; gap: 10px; border-radius: 20px; background: #fff; color: #263b31; font-family: 'DM Sans', system-ui, sans-serif; text-align: center; box-shadow: 0 2px 14px rgba(38, 59, 49, .14); }
+.guest-entry-card p { margin: 0; font-family: 'DM Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.45; color: #263b31; }
+.guest-entry-card .guest-entry-status { padding: 8px 16px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; background: #1f7a4d; color: #fff; font-weight: 700; }
+.guest-entry-card.guest-entry-card h2 { margin: 0; font-family: 'DM Sans', system-ui, sans-serif; font-size: 22px; font-weight: 700; line-height: 1.25; color: #263b31; overflow-wrap: anywhere; }
+.guest-entry-card img { width: min(220px, 70vw); height: auto; padding: 8px; border: 1px solid #e3ded3; border-radius: 14px; background: #fff; }
+.guest-entry-card a { min-height: 46px; padding: 0 20px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #c9d1c6; border-radius: 999px; color: #263b31; font-weight: 700; text-decoration: none; }
+
+@media (max-width: 700px) {
+  .guest-invitation-page.guest-invitation-page .guest-cover-message.guest-cover-message.guest-cover-message.guest-cover-message.guest-cover-message { margin: 14px 0 18px; font-size: min(var(--cover-message-size, 1rem), 1.0625rem) !important; line-height: 1.6; text-align: center; white-space: pre-line; }
+  .guest-invitation-page.guest-invitation-page .guest-invitation-cover:not(.guest-cover-no-photo) p { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .85), 0 2px 12px rgba(0, 0, 0, .8); }
+  .guest-invitation-page.guest-invitation-page .guest-invitation-actions > button { min-height: 50px; border-radius: 999px; }
+}

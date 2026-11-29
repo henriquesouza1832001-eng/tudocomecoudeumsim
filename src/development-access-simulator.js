@@ -13,7 +13,7 @@ const sampleGift = { id: 'demo-gift', title: 'Jogo de jantar', description: 'Par
 const sampleRsvp = { id: 'demo-rsvp', guest_id: guestId, guest_name: 'Marina Almeida', event_id: eventId, event_name: sampleEvent.name, attendance_status: 'confirmed', party_size: 2, dietary_notes: '', review_status: 'approved', created_at: '2026-10-01T12:00:00.000Z' }
 const sampleExpense = { id: 'demo-expense', supplier_name: 'Jardim das Flores', supplier_contact: '', category: 'Espaço', description: 'Cerimônia e recepção', total_amount_cents: 850000, paid_amount_cents: 250000, due_date: '2027-01-15', reminder_enabled: false, status: 'active', payments: [{ id: 'demo-payment', amount_cents: 250000, paid_at: '2026-09-01', notes: 'Sinal demonstrativo' }] }
 const sampleTask = { id: 'demo-task', title: 'Confirmar horário da cerimônia', details: 'Chegar com antecedência para as fotos.', due_at: '2027-10-10T12:00:00.000Z', status: 'pending' }
-const sampleInvitation = { wedding: { id: weddingId, slug: sampleWedding.slug, partnerOneName: 'Ana', partnerTwoName: 'Caio', eventDate: sampleWedding.event_date, eventTime: sampleWedding.event_time, timezone: sampleWedding.timezone }, guest: { id: guestId, name: sampleGuest.name, partySize: 2, guestType: 'guest' }, events: [sampleEvent], guestPolicy: { companionsAllowed: true, maxCompanions: 1 }, gifts: [sampleGift], siteConfig: sampleConfig, wallets: { google: false, apple: false } }
+const sampleInvitation = { wedding: { id: weddingId, slug: sampleWedding.slug, partnerOneName: 'Ana', partnerTwoName: 'Caio', eventDate: sampleWedding.event_date, eventTime: sampleWedding.event_time, timezone: sampleWedding.timezone }, guest: { id: guestId, name: sampleGuest.name, partySize: 2, guestType: 'guest' }, events: [{ ...sampleEvent, rsvp: { event_id: eventId, status: 'confirmed', party_size: 1 } }], guestPolicy: { companionsAllowed: true, maxCompanions: 1 }, gifts: [sampleGift], siteConfig: sampleConfig, wallets: { google: false, apple: false } }
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } })
@@ -47,6 +47,7 @@ function routeData(path) {
   if (path === '/api/public/camera/photos') return { saved: true, remaining: 199 }
   if (path === `/api/couple/weddings/${weddingId}/site-media`) return { media: demoPhotos ? demoPhotoIds.map((id) => ({ id, mediaType: 'image', contentType: 'image/svg+xml', originalName: 'IMG_0001.jpg' })) : [] }
   if (path === '/api/invitation') return sampleInvitation
+  if (path === '/api/invitation/pass') return { name: sampleInvitation.guest.name, couple: 'Ana e Caio', events: [{ id: eventId, name: sampleEvent.name, startsAt: sampleEvent.starts_at, venueName: sampleEvent.venue_name, status: 'confirmed', checkedInAt: null }] }
   if (path === '/api/invitation/companions') return { companions: [] }
   if (path === '/api/invitation/photos') return { photos: [], limit: 200, remaining: 200 }
   if (path === '/api/godparent/tasks') return { tasks: [sampleTask] }
