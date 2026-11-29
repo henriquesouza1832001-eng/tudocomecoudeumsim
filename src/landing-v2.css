@@ -131,10 +131,13 @@
 }
 @media (max-width:560px){
   .lp section{padding-top:40px;padding-bottom:40px}
-  .lp-header nav{gap:10px}
-  .lp-header .lp-link{display:none}
+  .lp-header{gap:8px;padding-right:14px;padding-left:14px}
+  .lp-header nav{gap:6px}
+  .lp-header nav .lp-link[href="#como-funciona"]{display:none}
+  .lp-header nav .lp-link[href="/painel"]{display:inline-flex;min-height:44px;font-size:13px}
+  .lp-header nav .lp-btn{padding-right:12px;padding-left:12px;font-size:13px}
   .lp-brand{font-size:17px}
-  .lp-brand-logo{width:142px}
+  .lp-brand-logo{width:clamp(108px,33vw,132px)}
   .lp-hero-art{height:400px}
   .lp-phone-scale{width:150px;height:315px}
   .lp-phone-scale-inner{transform:scale(.5)}

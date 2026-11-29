@@ -1343,13 +1343,20 @@ function PasswordInput(props) {
     event.preventDefault()
     event.stopPropagation()
     const nextVisible = !visible
-    if (inputRef.current) inputRef.current.type = nextVisible ? 'text' : 'password'
+    if (inputRef.current) {
+      const input = inputRef.current
+      const selectionStart = input.selectionStart
+      const selectionEnd = input.selectionEnd
+      input.type = nextVisible ? 'text' : 'password'
+      input.focus({ preventScroll: true })
+      if (selectionStart !== null && selectionEnd !== null) input.setSelectionRange(selectionStart, selectionEnd)
+    }
     setVisible(nextVisible)
   }
 
   return <span className="password-input-wrap" onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setCapsLockOn(false) }}>
     <input {...props} ref={inputRef} type={visible ? 'text' : 'password'} onKeyDown={(event) => { updateCapsLock(event); props.onKeyDown?.(event) }} onKeyUp={(event) => { updateCapsLock(event); props.onKeyUp?.(event) }} onBlur={(event) => props.onBlur?.(event)} />
-    <button className="password-visibility-toggle" type="button" onClick={toggleVisibility} aria-label={visible ? 'Ocultar senha' : 'Mostrar senha'} aria-pressed={visible}><span className="sr-only">{visible ? 'Ocultar senha' : 'Mostrar senha'}</span>{visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button>
+    <button className="password-visibility-toggle" type="button" onMouseDown={(event) => event.preventDefault()} onClick={toggleVisibility} aria-label={visible ? 'Ocultar senha' : 'Mostrar senha'} aria-pressed={visible}><span className="sr-only">{visible ? 'Ocultar senha' : 'Mostrar senha'}</span>{visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button>
     {capsLockOn && <small className="password-capslock" role="status" aria-live="polite">Caps Lock ativado. As letras serão digitadas em maiúsculo.</small>}
   </span>
 }
@@ -3165,7 +3172,7 @@ function SitePhotoLibrary({ images, totalImages = images.length, mediaUrls, medi
 }
 
 function CoupleSiteEditor({ wedding, events = [], gifts = [], config, savedConfig, publishedConfig, publishedAt, setConfig, onSave, onPublish, saving, confirmAction, notify }) {
-  const [device, setDevice] = useState('desktop')
+  const [device, setDevice] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches ? 'mobile' : 'desktop')
   const [previewPage, setPreviewPage] = useState('invitation')
   const [step, setStep] = useState('visual')
   const [previewExpanded, setPreviewExpanded] = useState(false)
